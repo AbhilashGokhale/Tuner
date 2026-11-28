@@ -1,0 +1,2115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swaralipi: song to swara notation</title>
+<style>
+:root{
+  --bg:#0d1117;--card:#151b26;--card2:#1b2332;--line:#273149;--ink:#e9edf5;--mute:#8f9ab3;
+  --acc:#4fd18b;--acc2:#2c8f5d;--pink:#ff7ad9;--gold:#ffd166;--warn:#ffb36b;--r:14px
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans",sans-serif}
+.wrap{max-width:1120px;margin:0 auto;padding:18px 18px 40px}
+header{display:flex;align-items:center;gap:14px;margin-bottom:16px}
+.logo{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,var(--acc),#2a7fd4);display:grid;place-items:center;font-weight:800;color:#06140c}
+header h1{margin:0;font-size:21px;letter-spacing:.3px}
+header p{margin:0;color:var(--mute);font-size:13px}
+header .sp{flex:1}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin-bottom:14px}
+.card h2{margin:0 0 12px;font-size:13px;letter-spacing:1.2px;text-transform:uppercase;color:var(--mute);display:flex;align-items:center;gap:8px}
+.card h2 .num{width:22px;height:22px;border-radius:50%;background:var(--card2);border:1px solid var(--line);display:grid;place-items:center;font-size:12px;color:var(--ink)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.row + .row{margin-top:10px}
+button,select,input,textarea{font:inherit;color:var(--ink)}
+button{background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:not-allowed}
+button.primary{background:var(--acc2);border-color:var(--acc);font-weight:600}
+button.primary:hover:not(:disabled){background:#33a46a}
+button.big{padding:12px 20px;font-size:16px}
+button.icon{padding:8px 11px;min-width:40px}
+button.rec{border-color:#c23a68}
+button.rec.on{background:#c23a68;animation:pulse 1s infinite}
+@keyframes pulse{50%{background:#7a1f3d}}
+select,input[type=number],input[type=text],input:not([type]){background:var(--card2);border:1px solid var(--line);border-radius:10px;padding:7px 10px}
+input[type=number]{width:84px}
+textarea{width:100%;background:#0f141e;border:1px solid var(--line);border-radius:12px;padding:14px;resize:vertical}
+label{color:var(--mute);font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.mono{font-family:"Noto Sans Mono",Consolas,"Courier New",monospace}
+.hint{color:var(--mute);font-size:12.5px}
+.drop{border:2px dashed var(--line);border-radius:var(--r);padding:22px;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}
+.drop:hover,.drop.over{border-color:var(--acc);background:rgba(79,209,139,.05)}
+.drop b{font-size:16px}
+.loaded{display:none}
+.has-song .loaded{display:flex}
+.has-song .drop{padding:12px}
+.fname{font-weight:600}
+.notice{display:flex;gap:10px;align-items:center;background:rgba(255,179,107,.08);border:1px solid rgba(255,179,107,.35);border-radius:12px;padding:10px 12px;margin-top:12px;font-size:13.5px}
+.notice .sp{flex:1}
+.stage{position:relative;border-radius:12px;overflow:hidden;background:#070a12;border:1px solid var(--line)}
+#graph{display:block;width:100%;height:360px;cursor:crosshair}
+#overview{display:block;width:100%;height:44px;border-top:1px solid var(--line);cursor:pointer}
+#bigNote{position:absolute;right:16px;top:10px;text-align:right;font-size:50px;font-weight:800;color:var(--pink);text-shadow:0 0 18px rgba(255,122,217,.45);pointer-events:none;line-height:1.05}
+#bigNote small{display:block;font-size:13px;color:var(--mute);font-weight:500;text-shadow:none;margin-top:4px}
+#progress{height:3px;background:var(--acc);width:0;transition:width .1s;border-radius:2px;margin-bottom:8px}
+#status{color:var(--mute);font-size:13px;min-height:20px;margin-top:8px}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--card2);border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 12px}
+.chip .k{color:var(--mute);font-size:12px;text-transform:uppercase;letter-spacing:.8px}
+.chip select,.chip input{border:none;background:transparent;padding:4px 4px;font-weight:600}
+.chip select:focus,.chip input:focus{outline:1px solid var(--acc);border-radius:6px}
+.chip button{padding:3px 8px;border-radius:999px;font-size:12px}
+#keyRow{margin-top:10px}
+#keyAlts button{padding:4px 10px;border-radius:999px;font-size:12.5px}
+#out{min-height:260px;font-size:15px;line-height:1.7;white-space:pre;overflow-x:auto}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.toolbar .sp{flex:1}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{border:none;border-radius:0;padding:8px 10px}
+.seg span{padding:0 8px;color:var(--mute);font-size:12.5px;align-self:center}
+/* settings drawer */
+#settings{position:fixed;top:0;right:0;height:100%;width:min(420px,100%);background:var(--card);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .2s;z-index:20;overflow:auto;padding:18px}
+#settings.open{transform:none}
+#settings h3{margin:18px 0 8px;font-size:12px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc)}
+#settings h3:first-of-type{margin-top:6px}
+#settings .f{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid rgba(39,49,73,.6)}
+#settings .f > span{font-size:13.5px}
+#settings .f input[type=range]{width:150px}
+#settings .f input.mono{width:210px}
+#shade{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;z-index:19}
+#shade.open{display:block}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--acc2);padding:9px 16px;border-radius:10px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:30}
+#printArea{display:none}
+@media print{
+  body{background:#fff;color:#000}
+  .wrap,#settings,#shade,#toast{display:none!important}
+  #printArea{display:block;font-family:Georgia,serif;padding:10mm}
+  #printArea h1{font-size:20pt;margin:0 0 4pt}
+  #printArea .meta{margin:2pt 0}
+  #printArea pre{font-family:"Noto Sans Mono",Consolas,monospace;font-size:11.5pt;line-height:1.6;white-space:pre-wrap}
+}
+@media(max-width:700px){#graph{height:280px}#bigNote{font-size:38px}}
+</style>
+</head>
+<body>
+<div class="wrap" id="app">
+<header>
+  <div class="logo">♪</div>
+  <div><h1>Swaralipi</h1><p>Turn a song into Carnatic swara notation</p></div>
+  <div class="sp"></div>
+  <button id="btnSettings" title="All settings">⚙ Settings</button>
+</header>
+
+<!-- 1. SONG -->
+<section class="card" id="songCard">
+  <h2><span class="num">1</span> Song</h2>
+  <div class="drop" id="drop">
+    <b>Drop a song here, or click to choose</b>
+    <div class="hint">mp3, m4a, wav, mp4, webm. Or record with the microphone.</div>
+  </div>
+  <input id="file" type="file" accept="audio/*,video/*" hidden>
+  <div class="row" style="margin-top:12px">
+    <button id="btnUpload" class="primary">⤒ Open song</button>
+    <button id="btnRec" class="rec">● Record</button>
+    <button id="btnStop" class="icon" disabled title="Stop recording">■</button>
+    <div class="row loaded" style="margin:0">
+      <button id="btnPlay" class="icon" disabled title="Play / pause (Space)">▶</button>
+      <label>Speed <select id="speed"><option>0.25</option><option>0.5</option><option>0.75</option><option selected>1</option></select></label>
+      <label>Hear <select id="listen"><option value="voc">Vocals only</option><option value="orig">Original</option></select></label>
+    </div>
+  </div>
+  <div id="modelHint" class="notice">
+    <span>For songs with music, load the vocal-separation model once (vocals.fp16.onnx and accompaniment.fp16.onnx). The browser remembers it.</span>
+    <span class="sp"></span>
+    <button id="btnModel">Load model</button>
+  </div>
+  <input id="modelFiles" type="file" accept=".onnx" multiple hidden>
+</section>
+
+<!-- GRAPH -->
+<section class="card">
+  <div id="progress"></div>
+  <div class="stage">
+    <canvas id="graph"></canvas>
+    <div id="bigNote">–<small>&nbsp;</small></div>
+    <canvas id="overview"></canvas>
+  </div>
+  <div id="status">Open a song or press Record to start.</div>
+  <div class="chips">
+    <div class="chip"><span class="k">Raga</span><select id="raga"></select></div>
+    <div class="chip"><span class="k">Sa</span><select id="saNote"></select>
+      <button id="btnSaDn" title="Sa one octave lower (notes move up)">▼8</button><button id="btnSaUp" title="Sa one octave higher (notes move down)">▲8</button></div>
+    <div class="chip"><span class="k">Tala</span><select id="tala"></select></div>
+    <div class="chip"><span class="k">Tempo</span><input id="bpm" type="number" min="20" max="300" value="70"><span class="hint">BPM</span>
+      <button id="btnAutoBpm" disabled title="Detect tempo">Auto</button><button id="btnTap" title="Tap along to the beat">Tap</button></div>
+  </div>
+  <div class="row" id="keyRow" style="display:none"><span class="hint">Other Sa / raga choices:</span><span id="keyAlts" class="row" style="margin:0"></span></div>
+  <div class="hint" style="margin-top:8px">Click the graph to jump. Drag across it to select a phrase. Scroll to zoom.</div>
+</section>
+
+<!-- 2. NOTATION -->
+<section class="card">
+  <h2><span class="num">2</span> Notation</h2>
+  <div class="toolbar">
+    <button id="btnTrAll" class="primary big" disabled>♪ Transcribe song</button>
+    <button id="btnTrSel" disabled title="Only the part you dragged on the graph">Selected part</button>
+    <div class="seg" title="Move where each tala cycle starts"><span>Cycle start</span><button id="btnShiftL">◀</button><span id="shiftInfo">0</span><button id="btnShiftR">▶</button></div>
+    <span class="sp"></span>
+    <button id="btnCopyOut" class="icon" title="Copy">⧉</button>
+    <button id="btnDownTxt" class="icon" title="Download .txt">⤓</button>
+    <button id="btnPrint" class="icon" title="Print or save as PDF">🖶</button>
+    <button id="btnSaveLib" class="icon" title="Save in this browser">💾</button>
+    <select id="libSel" title="Saved notations"><option value="">Saved…</option></select>
+  </div>
+  <div class="row" style="margin-bottom:10px">
+    <input id="songTitle" placeholder="Song title (used for saving and printing)" style="flex:1;min-width:220px">
+  </div>
+  <textarea id="out" class="mono" spellcheck="false" wrap="off" placeholder="The swara notation appears here after transcribing. You can edit it."></textarea>
+  <div class="hint" style="margin-top:8px">Flat notes: gamakas are ignored and each swara is written plainly. Lines marked x N repeat N times. Treat the result as a draft and check it by ear.</div>
+</section>
+</div>
+
+<!-- SETTINGS DRAWER -->
+<div id="shade"></div>
+<aside id="settings" aria-label="Settings">
+  <div class="row"><b style="font-size:17px">Settings</b><span style="flex:1"></span><button id="btnCloseSettings" class="icon">✕</button></div>
+
+  <h3>Notation</h3>
+  <div class="f"><span>Notes</span><select id="noteMode"><option value="flat" selected>Flat (ignore gamaka)</option><option value="detail">Detailed (with gamaka)</option></select></div>
+  <div class="f"><span>Layout</span><select id="layout"><option value="merged" selected>Tala grid, repeats merged</option><option value="tala">Tala grid, every cycle</option><option value="phrases">Phrases (no tala)</option></select></div>
+  <div class="f"><span>Swaras per beat</span><select id="nadai"><option value="auto" selected>Auto</option><option>1</option><option>2</option><option>3</option><option>4</option></select></div>
+  <div class="f"><span>Octave</span><select id="octMode"><option value="rule" selected>Main octave + 2 swaras either side</option><option value="sung">As sung</option><option value="one">Strictly one octave</option></select></div>
+  <div class="f"><span>Skip alapane (no beat)</span><input id="skipAlap" type="checkbox" checked></div>
+  <div class="f"><span>Cycles per line (every-cycle layout)</span><select id="perLine"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></div>
+  <div class="f"><span>Lyrics for the first line</span><input id="lyricIn" placeholder="optional"></div>
+
+  <h3>Sa and scale</h3>
+  <div class="f"><span>Detect Sa automatically</span><input id="autoSa" type="checkbox" checked></div>
+  <div class="f"><span>Sa in Hz</span><input id="saHz" type="number" step="0.1" value="146.8"></div>
+  <div class="f"><span>Find Sa again</span><button id="btnDetectSa" disabled>Detect</button></div>
+  <div class="f"><span>Sing your Sa (3 s)</span><button id="btnSingSa">🎤 Sing Sa</button></div>
+  <div class="f"><span>Arohanam</span><input id="aro" class="mono"></div>
+  <div class="f"><span>Avarohanam</span><input id="avaro" class="mono"></div>
+  <div class="hint">Type swaras as S R1 R2 G2 G3 M1 M2 P D1 D2 N2 N3, with ' for tara (S').</div>
+
+  <h3>Audio and detection</h3>
+  <div class="f"><span>Separate vocals first (AI)</span><input id="sepOn" type="checkbox" checked></div>
+  <div class="f"><span>Vocal model</span><span id="sepState" class="hint"></span></div>
+  <div class="f"><span>Sensitivity</span><input id="sens" type="range" min="0" max="1" step="0.05" value="0.6"></div>
+  <div class="f"><span>Shortest note (ms)</span><input id="minNote" type="number" value="80" min="20" max="400"></div>
+  <div class="f"><span>Gamaka-aware (detailed notes)</span><input id="gamaka" type="checkbox" checked></div>
+  <div class="f"><span>Snap tolerance (cents, detailed)</span><input id="tol" type="number" value="80" min="30" max="150"></div>
+
+  <h3>Selection</h3>
+  <div class="f"><span id="selInfo">No selection</span><span><button id="btnSelStart" disabled title="Start at playhead ([)">[ Start</button> <button id="btnSelEnd" disabled title="End at playhead (])">] End</button> <button id="btnClearSel" disabled>Clear</button></span></div>
+
+  <h3>Downloads</h3>
+  <div class="f"><span>Separated vocals</span><button id="btnSaveVoc" disabled>⤓ .wav</button></div>
+  <div class="f"><span>Your recording</span><button id="btnSaveRec" disabled>⤓ Audio</button></div>
+  <div class="f"><span>Saved notation</span><button id="btnDelLib">Delete selected</button></div>
+</aside>
+<div id="toast"></div>
+<div id="printArea"></div>
+<script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/ort.min.js"></script>
+<script>
+const ORT_CDN = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+/* ===== Vocal separation: Spleeter 2-stems (Deezer) ONNX, run with onnxruntime-web ===== */
+const Sep = (() => {
+  const N = 4096, H = 1024, F = 1024, SPLIT = 512;
+  let sessV = null, sessA = null, ep = '';
+
+  /* ---- IndexedDB cache so the model is picked only once ---- */
+  function db() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('swaralipi', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('models');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  }
+  async function idbGet(k) { const d = await db(); return new Promise((res, rej) => { const q = d.transaction('models').objectStore('models').get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); }
+  async function idbPut(k, v) { const d = await db(); return new Promise((res, rej) => { const t = d.transaction('models', 'readwrite'); t.objectStore('models').put(v, k); t.oncomplete = () => res(); t.onerror = () => rej(t.error); }); }
+
+  async function makeSession(buf) {
+    const eps = (navigator.gpu ? ['webgpu'] : []).concat(['wasm']);
+    let err;
+    for (const e of eps) {
+      try { const s = await ort.InferenceSession.create(buf, { executionProviders: [e] }); ep = e; return s; }
+      catch (x) { err = x; }
+    }
+    throw err;
+  }
+  async function init(vBuf, aBuf) {
+    if (typeof ort === 'undefined') throw new Error('onnxruntime-web did not load (are you offline?)');
+    ort.env.wasm.wasmPaths = ORT_CDN;
+    sessV = await makeSession(vBuf.slice(0));
+    sessA = await makeSession(aBuf.slice(0));
+    return ep;
+  }
+  /** Try the browser cache. Returns true if the model is ready. */
+  async function loadCached() {
+    try {
+      const v = await idbGet('vocals'), a = await idbGet('accompaniment');
+      if (!v || !a) return false;
+      await init(v, a); return true;
+    } catch (e) { console.warn(e); return false; }
+  }
+  /** From user-picked files (vocals*.onnx + accompaniment*.onnx). */
+  async function loadFiles(files) {
+    let v, a;
+    for (const f of files) {
+      if (/vocal/i.test(f.name)) v = await f.arrayBuffer();
+      else if (/accomp/i.test(f.name)) a = await f.arrayBuffer();
+    }
+    if (!v || !a) throw new Error('Pick both files: vocals.fp16.onnx and accompaniment.fp16.onnx');
+    await init(v, a);
+    try { await idbPut('vocals', v); await idbPut('accompaniment', a); } catch (e) { console.warn('model not cached', e); }
+    return ep;
+  }
+
+  /* ---- FFT (radix-2, in place) ---- */
+  const rev = new Uint32Array(N), cosT = new Float32Array(N / 2), sinT = new Float32Array(N / 2);
+  (() => {
+    const bits = Math.log2(N);
+    for (let i = 0; i < N; i++) { let r = 0; for (let b = 0; b < bits; b++) r |= ((i >> b) & 1) << (bits - 1 - b); rev[i] = r; }
+    for (let i = 0; i < N / 2; i++) { cosT[i] = Math.cos(2 * Math.PI * i / N); sinT[i] = Math.sin(2 * Math.PI * i / N); }
+  })();
+  function fft(re, im, inv) {
+    for (let i = 0; i < N; i++) { const j = rev[i]; if (j > i) { let t = re[i]; re[i] = re[j]; re[j] = t; t = im[i]; im[i] = im[j]; im[j] = t; } }
+    for (let size = 2; size <= N; size <<= 1) {
+      const half = size >> 1, step = N / size;
+      for (let i = 0; i < N; i += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+        const wr = cosT[k], wi = inv ? sinT[k] : -sinT[k];
+        const a = i + j, b = a + half;
+        const tr = re[b] * wr - im[b] * wi, ti = re[b] * wi + im[b] * wr;
+        re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti;
+      }
+    }
+  }
+  const win = new Float32Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+
+  /** channels: array of Float32Array at 44.1 kHz. Returns [L, R] vocals. */
+  async function run(channels, onProgress) {
+    if (!sessV) throw new Error('Vocal model not loaded');
+    const L0 = channels[0], R0 = channels[1] || channels[0], n = L0.length;
+    const len = n + 2 * N;
+    const xs = [new Float32Array(len), new Float32Array(len)];
+    xs[0].set(L0, N); xs[1].set(R0, N);
+    const T = 1 + Math.floor((len - N) / H);
+    const out = [new Float32Array(len), new Float32Array(len)], wsum = new Float32Array(len);
+    for (let t = 0; t < T; t++) for (let i = 0; i < N; i++) wsum[t * H + i] += win[i] * win[i];
+    const re = new Float32Array(N), im = new Float32Array(N);
+    for (let c0 = 0; c0 < T; c0 += SPLIT) {
+      const cnt = Math.min(SPLIT, T - c0);
+      const specRe = [new Float32Array(cnt * F), new Float32Array(cnt * F)], specIm = [new Float32Array(cnt * F), new Float32Array(cnt * F)];
+      const mag = new Float32Array(2 * SPLIT * F);
+      for (let ch = 0; ch < 2; ch++) for (let k = 0; k < cnt; k++) {
+        const off = (c0 + k) * H, x = xs[ch];
+        for (let i = 0; i < N; i++) { re[i] = x[off + i] * win[i]; im[i] = 0; }
+        fft(re, im, false);
+        for (let f = 0; f < F; f++) {
+          specRe[ch][k * F + f] = re[f]; specIm[ch][k * F + f] = im[f];
+          mag[ch * SPLIT * F + k * F + f] = Math.hypot(re[f], im[f]);
+        }
+      }
+      const feeds = { x: new ort.Tensor('float32', mag, [2, 1, SPLIT, F]) };
+      const v = (await sessV.run(feeds)).y.data, a = (await sessA.run(feeds)).y.data;
+      for (let ch = 0; ch < 2; ch++) for (let k = 0; k < cnt; k++) {
+        re.fill(0); im.fill(0);
+        for (let f = 0; f < F; f++) {
+          const vi = v[ch * SPLIT * F + k * F + f], ai = a[ch * SPLIT * F + k * F + f];
+          const m = (vi * vi + 5e-11) / (vi * vi + ai * ai + 1e-10);
+          re[f] = specRe[ch][k * F + f] * m; im[f] = specIm[ch][k * F + f] * m;
+          if (f > 0) { re[N - f] = re[f]; im[N - f] = -im[f]; }
+        }
+        fft(re, im, true);
+        const off = (c0 + k) * H, o = out[ch];
+        for (let i = 0; i < N; i++) o[off + i] += re[i] / N * win[i];
+      }
+      if (onProgress) onProgress(Math.min(1, (c0 + cnt) / T));
+      await new Promise(r => setTimeout(r, 0));
+    }
+    const res = [new Float32Array(n), new Float32Array(n)];
+    for (let ch = 0; ch < 2; ch++) for (let i = 0; i < n; i++) { const w = wsum[i + N]; res[ch][i] = w > 1e-6 ? out[ch][i + N] / w : 0; }
+    return res;
+  }
+
+  /** 16-bit WAV blob */
+  function wav(chs, sr) {
+    const n = chs[0].length, nc = chs.length, b = new ArrayBuffer(44 + n * nc * 2), d = new DataView(b);
+    const ws = (o, s) => { for (let i = 0; i < s.length; i++) d.setUint8(o + i, s.charCodeAt(i)); };
+    ws(0, 'RIFF'); d.setUint32(4, 36 + n * nc * 2, true); ws(8, 'WAVEfmt '); d.setUint32(16, 16, true);
+    d.setUint16(20, 1, true); d.setUint16(22, nc, true); d.setUint32(24, sr, true); d.setUint32(28, sr * nc * 2, true);
+    d.setUint16(32, nc * 2, true); d.setUint16(34, 16, true); ws(36, 'data'); d.setUint32(40, n * nc * 2, true);
+    let o = 44;
+    for (let i = 0; i < n; i++) for (let c = 0; c < nc; c++) { const v = Math.max(-1, Math.min(1, chs[c][i])); d.setInt16(o, v * 32767, true); o += 2; }
+    return new Blob([b], { type: 'audio/wav' });
+  }
+
+  return { loadCached, loadFiles, run, wav, ready: () => !!sessV, backend: () => ep };
+})();
+
+/* ===== Swaralipi core: pitch detection, Sa detection, swara mapping, tala layout ===== */
+const Core = (() => {
+  // Carnatic 12 swarasthanas, cents above Sa
+  const SWARA_PC = { S: 0, R1: 100, R2: 200, G1: 200, R3: 300, G2: 300, G3: 400, M1: 500, M2: 600, P: 700,
+    D1: 800, D2: 900, N1: 900, D3: 1000, N2: 1000, N3: 1100 };
+  // default label per semitone when the raga does not decide it
+  const PC_DEFAULT = ['S', 'R1', 'R2', 'G2', 'G3', 'M1', 'M2', 'P', 'D1', 'D2', 'N2', 'N3'];
+  const SPOKEN = { S: 'Sa', R: 'Ri', G: 'Ga', M: 'Ma', P: 'Pa', D: 'Da', N: 'Ni' };
+  const SUB = { '1': '₁', '2': '₂', '3': '₃' };
+  const DOT_ABOVE = '̇', DOT_BELOW = '̣', TWO_ABOVE = '̈';
+
+  const RAGAS = {
+    'Saveri': ['S R1 M1 P D1 S\'', 'S\' N3 D1 P M1 G3 R1 S'],
+    'Mayamalavagowla': ['S R1 G3 M1 P D1 N3 S\'', 'S\' N3 D1 P M1 G3 R1 S'],
+    'Shankarabharanam': ['S R2 G3 M1 P D2 N3 S\'', 'S\' N3 D2 P M1 G3 R2 S'],
+    'Kalyani': ['S R2 G3 M2 P D2 N3 S\'', 'S\' N3 D2 P M2 G3 R2 S'],
+    'Kharaharapriya': ['S R2 G2 M1 P D2 N2 S\'', 'S\' N2 D2 P M1 G2 R2 S'],
+    'Harikambhoji': ['S R2 G3 M1 P D2 N2 S\'', 'S\' N2 D2 P M1 G3 R2 S'],
+    'Hanumatodi': ['S R1 G2 M1 P D1 N2 S\'', 'S\' N2 D1 P M1 G2 R1 S'],
+    'Natabhairavi': ['S R2 G2 M1 P D1 N2 S\'', 'S\' N2 D1 P M1 G2 R2 S'],
+    'Bhairavi': ['S R2 G2 M1 P D2 N2 S\'', 'S\' N2 D1 P M1 G2 R2 S'],
+    'Kambhoji': ['S R2 G3 M1 P D2 S\'', 'S\' N2 D2 P M1 G3 R2 S'],
+    'Mohanam': ['S R2 G3 P D2 S\'', 'S\' D2 P G3 R2 S'],
+    'Hamsadhwani': ['S R2 G3 P N3 S\'', 'S\' N3 P G3 R2 S'],
+    'Hindolam': ['S G2 M1 D1 N2 S\'', 'S\' N2 D1 M1 G2 S'],
+    'Abhogi': ['S R2 G2 M1 D2 S\'', 'S\' D2 M1 G2 R2 S'],
+    'Madhyamavati': ['S R2 M1 P N2 S\'', 'S\' N2 P M1 R2 S'],
+    'Shree (Sri)': ['S R2 M1 P N2 S\'', 'S\' N2 P D2 N2 P M1 R2 G2 R2 S'],
+    'Shuddha Dhanyasi': ['S G2 M1 P N2 S\'', 'S\' N2 P M1 G2 S'],
+    'Revati': ['S R1 M1 P N2 S\'', 'S\' N2 P M1 R1 S'],
+    'Chromatic (all 12)': ['S R1 R2 G2 G3 M1 M2 P D1 D2 N2 N3 S\'', 'S\' N3 N2 D2 D1 P M2 M1 G3 G2 R2 R1 S'],
+  };
+
+  // Tala: angas in beats
+  const TALAS = {
+    'Adi': [4, 2, 2],
+    'Rupaka': [2, 4],
+    'Misra Chapu': [3, 2, 2],
+    'Khanda Chapu': [2, 3],
+    'Tisra Triputa': [3, 2, 2],
+    'Khanda Ata': [5, 5, 2, 2],
+    'Jhampa': [7, 1, 2],
+    'Eka': [4],
+  };
+
+  /** Parse "S R1 M1 P D1 S'" (also accepts subscripts and dots) into [{name, pc, oct}] */
+  function parseScale(text) {
+    const out = [];
+    const norm = (text || '').normalize('NFD')
+      .replace(/[₁]/g, '1').replace(/[₂]/g, '2').replace(/[₃]/g, '3');
+    for (let tok of norm.split(/[\s,]+/)) {
+      if (!tok) continue;
+      let oct = 0;
+      if (tok.includes(DOT_ABOVE) || tok.includes("'")) oct = 1;
+      if (tok.includes(DOT_BELOW) || tok.includes('_')) oct = -1;
+      const m = tok.replace(/[^A-Za-z0-9]/g, '').toUpperCase().match(/^([SRGMPDN])([123]?)$/);
+      if (!m) continue;
+      let name = m[1] + m[2];
+      if (!(name in SWARA_PC)) {
+        if (m[1] === 'S' || m[1] === 'P') name = m[1];
+        else continue;
+      }
+      out.push({ name, pc: SWARA_PC[name], oct });
+    }
+    return out;
+  }
+
+  /** Build lookup: semitone (0..11) -> swara name, for semitones in the raga */
+  function ragaPcs(aroText, avaroText) {
+    const map = {};
+    for (const s of [...parseScale(aroText), ...parseScale(avaroText)]) map[Math.round(s.pc / 100) % 12] = s.name;
+    if (!(0 in map)) map[0] = 'S';
+    return map; // {0:'S',1:'R1',...}
+  }
+
+  function prettyScale(text) {
+    return parseScale(text).map(s => {
+      const base = s.name[0], sub = s.name[1] ? SUB[s.name[1]] : '';
+      return (base + octMark(s.oct) + sub).normalize('NFC');
+    }).join(' ');
+  }
+
+  function octMark(oct) {
+    if (oct === 1) return DOT_ABOVE;
+    if (oct >= 2) return TWO_ABOVE;
+    if (oct === -1) return DOT_BELOW;
+    if (oct <= -2) return DOT_BELOW + DOT_BELOW;
+    return '';
+  }
+  /** Notation symbol for a swara index (octave*12 + semitone) */
+  function symbol(idx, pcMap) {
+    const oct = Math.floor(idx / 12), st = ((idx % 12) + 12) % 12;
+    const name = pcMap[st] || PC_DEFAULT[st];
+    return (name[0] + octMark(oct)).normalize('NFC');
+  }
+  function spoken(idx, pcMap) {
+    const st = ((idx % 12) + 12) % 12;
+    const name = pcMap[st] || PC_DEFAULT[st];
+    return SPOKEN[name[0]];
+  }
+  function fullName(idx, pcMap) {
+    const st = ((idx % 12) + 12) % 12;
+    return pcMap[st] || PC_DEFAULT[st];
+  }
+
+  /* ---------- YIN pitch detector (early-exit) ---------- */
+  // up to 2.6 kHz: high tara notes, flute upper register, whistling (the audio is analysed at ~22 kHz, so this is safe)
+  const F_MAX = 2600;
+  function yin(buf, off, W, sr, fMin, fMax, thr) {
+    const tauMin = Math.max(2, Math.floor(sr / fMax)), tauMax = Math.min(Math.floor(sr / fMin), buf.length - off - W - 1);
+    if (tauMax <= tauMin + 2) return { f0: 0, ap: 1 };
+    let running = 0, prev = 1, best = 1, bestTau = -1, found = -1;
+    const cm = new Float32Array(tauMax + 2);
+    cm[0] = 1;
+    for (let tau = 1; tau <= tauMax; tau++) {
+      let d = 0;
+      for (let j = 0; j < W; j++) { const x = buf[off + j] - buf[off + j + tau]; d += x * x; }
+      running += d;
+      const v = running > 0 ? d * tau / running : 1;
+      cm[tau] = v;
+      if (tau >= tauMin) {
+        if (v < best) { best = v; bestTau = tau; }
+        if (found < 0 && v < thr) found = tau;
+        if (found >= 0 && v > cm[tau - 1]) { break; } // passed the local min after threshold
+      }
+      prev = v;
+    }
+    let tau = found >= 0 ? found : bestTau;
+    if (tau < 0) return { f0: 0, ap: 1 };
+    // walk to the local minimum
+    while (tau + 1 < cm.length && cm[tau + 1] < cm[tau] && cm[tau + 1] !== 0) tau++;
+    const ap = cm[tau];
+    if (found < 0 && ap > 0.3) return { f0: 0, ap };
+    // parabolic interpolation
+    let t = tau;
+    if (tau > 1 && tau + 1 < cm.length && cm[tau + 1] !== 0) {
+      const a = cm[tau - 1], b = cm[tau], c = cm[tau + 1];
+      const den = a + c - 2 * b;
+      if (Math.abs(den) > 1e-9) t = tau + 0.5 * (a - c) / den;
+    }
+    return { f0: sr / t, ap };
+  }
+
+  function rmsOf(buf, off, n) {
+    let s = 0; for (let i = 0; i < n; i++) { const v = buf[off + i] || 0; s += v * v; }
+    return Math.sqrt(s / n);
+  }
+
+  /** Downmix + decimate to ~22-24 kHz */
+  function prepare(channels, sr) {
+    const n = channels[0].length;
+    const mono = new Float32Array(n);
+    for (const ch of channels) for (let i = 0; i < n; i++) mono[i] += ch[i] / channels.length;
+    // normalise so quiet recordings still analyse (peak -> 0.9)
+    let pk = 0; for (let i = 0; i < n; i++) { const v = Math.abs(mono[i]); if (v > pk) pk = v; }
+    const gain = pk > 1e-6 ? 0.9 / pk : 1;
+    for (let i = 0; i < n; i++) mono[i] *= gain;
+    const fac = Math.max(1, Math.floor(sr / 22050));
+    if (fac === 1) return { data: mono, sr, peak: pk };
+    const m = Math.floor(n / fac), out = new Float32Array(m);
+    for (let i = 0; i < m; i++) { let s = 0; for (let k = 0; k < fac; k++) s += mono[i * fac + k]; out[i] = s / fac; }
+    return { data: out, sr: sr / fac, peak: pk };
+  }
+
+  /** Offline analysis in chunks. onProgress(0..1). Resolves to frames [{t,f0,rms,ap}] */
+  function analyze(data, sr, opts = {}, onProgress) {
+    const fMin = opts.fMin || 65, fMax = opts.fMax || F_MAX, thr = opts.thr || 0.15;
+    const hop = Math.round(sr * 0.0116), tauMax = Math.floor(sr / fMin);
+    const W = Math.max(Math.round(sr * 0.03), tauMax + 16);
+    const total = Math.floor((data.length - W - tauMax - 2) / hop);
+    const frames = new Array(Math.max(0, total));
+    return new Promise(resolve => {
+      let i = 0;
+      const step = () => {
+        const end = Math.min(total, i + 400);
+        for (; i < end; i++) {
+          const off = i * hop;
+          const rms = rmsOf(data, off, W);
+          let r = { f0: 0, ap: 1 };
+          if (rms > 0.003) r = yin(data, off, W, sr, fMin, fMax, thr);
+          frames[i] = { t: (off + W / 2) / sr, f0: r.f0, rms, ap: r.ap };
+        }
+        if (onProgress) onProgress(total ? i / total : 1);
+        if (i < total) setTimeout(step, 0); else resolve(frames);
+      };
+      step();
+    });
+  }
+
+  const cents = (f, ref) => 1200 * Math.log2(f / ref);
+
+  function percentile(arr, p) {
+    if (!arr.length) return 0;
+    const a = Float64Array.from(arr).sort();
+    return a[Math.min(a.length - 1, Math.floor(p * a.length))];
+  }
+
+  /** Mark voiced frames using an adaptive loudness gate; sensitivity 0..1 */
+  function voicing(frames, sensitivity = 0.5) {
+    const loud = percentile(frames.map(f => f.rms), 0.95);
+    const gate = loud * (0.02 + (1 - sensitivity) * 0.25);
+    for (const f of frames) f.v = f.f0 > 0 && f.rms >= gate && f.ap < 0.3;
+    // median filter of log-pitch on voiced frames (5)
+    const lp = frames.map(f => f.v ? Math.log2(f.f0) : NaN);
+    for (let i = 0; i < frames.length; i++) {
+      if (!frames[i].v) { frames[i].lp = NaN; continue; }
+      const w = [];
+      for (let k = -2; k <= 2; k++) { const v = lp[i + k]; if (v === v && v !== undefined) w.push(v); }
+      w.sort((a, b) => a - b);
+      frames[i].lp = w[w.length >> 1];
+    }
+    fixFrameOctaves(frames);
+    removeJitter(frames);
+    return frames;
+  }
+
+  /** Real recordings have stretches where the pitch tracker flails (breath, consonants, separation leftovers):
+   *  the pitch jumps hundreds of cents frame to frame. Treat such frames as unvoiced. */
+  function removeJitter(frames) {
+    const n = frames.length, bad = new Uint8Array(n);
+    for (let i = 2; i < n - 2; i++) {
+      const f = frames[i]; if (!(f.v && f.lp === f.lp)) continue;
+      let jumps = 0, cnt = 0;
+      for (let k = i - 2; k < i + 2; k++) {
+        const a = frames[k].lp, b = frames[k + 1].lp;
+        if (a === a && b === b && frames[k].v && frames[k + 1].v) { cnt++; if (Math.abs(a - b) * 1200 > 250) jumps++; }
+      }
+      if (jumps >= 2 || f.ap > 0.22) bad[i] = 1;
+    }
+    for (let i = 0; i < n; i++) if (bad[i]) { frames[i].v = false; frames[i].lp = NaN; }
+  }
+
+  /** Pitch trackers sometimes report double or half the true pitch for a few frames.
+   *  Fold any frame that sits about an octave away from its surroundings (+-0.4 s) back. */
+  function fixFrameOctaves(frames) {
+    // Octave glitches appear as an abrupt jump of almost exactly an octave between neighbouring frames,
+    // and jump back later. Real high notes are reached by a glide, so they are left alone.
+    const n = frames.length, isV = i => frames[i] && frames[i].v && frames[i].lp === frames[i].lp;
+    const MAXSEG = Math.round(0.6 / 0.0116);
+    let i = 1;
+    while (i < n) {
+      if (!(isV(i) && isV(i - 1))) { i++; continue; }
+      const d = (frames[i].lp - frames[i - 1].lp) * 1200;
+      const oct = Math.round(d / 1200);
+      if (oct === 0 || Math.abs(d - oct * 1200) > 150) { i++; continue; }
+      // look for the jump back within MAXSEG frames
+      let j = i + 1, back = -1;
+      for (; j < Math.min(n, i + MAXSEG); j++) {
+        if (!(isV(j) && isV(j - 1))) continue;
+        const d2 = (frames[j].lp - frames[j - 1].lp) * 1200;
+        if (Math.round(d2 / 1200) === -oct && Math.abs(d2 + oct * 1200) <= 150) { back = j; break; }
+      }
+      if (back > 0) { for (let k = i; k < back; k++) if (isV(k)) frames[k].lp -= oct; i = back; }
+      else i++;
+    }
+  }
+
+  /** Real recordings have stretches where the pitch tracker flails (breath, consonants, separation leftovers):
+   *  the pitch jumps hundreds of cents frame to frame. Treat such frames as unvoiced. */
+  function removeJitter(frames) {
+    const n = frames.length, bad = new Uint8Array(n);
+    for (let i = 2; i < n - 2; i++) {
+      const f = frames[i]; if (!(f.v && f.lp === f.lp)) continue;
+      let jumps = 0, cnt = 0;
+      for (let k = i - 2; k < i + 2; k++) {
+        const a = frames[k].lp, b = frames[k + 1].lp;
+        if (a === a && b === b && frames[k].v && frames[k + 1].v) { cnt++; if (Math.abs(a - b) * 1200 > 250) jumps++; }
+      }
+      if (jumps >= 2 || f.ap > 0.22) bad[i] = 1;
+    }
+    for (let i = 0; i < n; i++) if (bad[i]) { frames[i].v = false; frames[i].lp = NaN; }
+  }
+
+  /** Pitch trackers sometimes report double or half the true pitch for a few frames.
+   *  Fold any frame that sits about an octave away from its surroundings (+-0.4 s) back. */
+  function fixFrameOctaves(frames) {
+    const R = 35, n = frames.length, lp = frames.map(f => f.lp);
+    for (let i = 0; i < n; i++) {
+      const v = lp[i]; if (!(v === v)) continue;
+      const w = [];
+      for (let k = Math.max(0, i - R); k <= Math.min(n - 1, i + R); k += 2) { const x = lp[k]; if (x === x) w.push(x); }
+      if (w.length < 8) continue;
+      w.sort((a, b) => a - b);
+      const med = w[w.length >> 1], d = (v - med) * 1200;
+      if (Math.abs(d) > 950) frames[i].lp = v - Math.round(d / 1200);   // move whole octaves toward the context
+    }
+  }
+
+  /** Estimate Sa frequency given the raga's semitones. Returns Hz. */
+  function detectSa(frames, pcMap) {
+    const H = new Float64Array(120); // 10-cent bins, folded relative to A440
+    const vf = frames.filter(f => f.v && f.lp === f.lp);
+    if (vf.length < 20) return 0;
+    for (let i = 1; i < frames.length - 1; i++) {
+      const f = frames[i];
+      if (!(f.v && f.lp === f.lp)) continue;
+      const a = frames[i - 1].lp, b = frames[i + 1].lp;
+      // weight steady frames more (held notes, not gamaka transit)
+      const steady = (a === a && b === b) ? (Math.abs(b - a) * 1200 < 25 ? 1 : 0.25) : 0.25;
+      const c = ((f.lp - Math.log2(440)) * 1200 % 1200 + 1200) % 1200;
+      H[Math.round(c / 10) % 120] += steady * Math.min(1, f.rms * 20);
+    }
+    // smooth
+    const Hs = new Float64Array(120);
+    for (let i = 0; i < 120; i++) Hs[i] = 0.25 * H[(i + 119) % 120] + 0.5 * H[i] + 0.25 * H[(i + 1) % 120];
+    const sts = Object.keys(pcMap).map(Number);
+    const hasP = sts.includes(7);
+    let bestScore = -1e9, bestBin = 0;
+    for (let t = 0; t < 120; t++) {
+      let score = 0;
+      for (let b = 0; b < 120; b++) {
+        if (!Hs[b]) continue;
+        const rel = ((b - t) * 10 + 1200) % 1200;
+        const st = Math.round(rel / 100) % 12, dev = Math.abs(rel - Math.round(rel / 100) * 100);
+        if (sts.includes(st) && dev <= 35) score += Hs[b] * (st === 0 ? 1.6 : (st === 7 && hasP ? 1.3 : 1));
+        else score -= Hs[b] * 0.6;
+      }
+      if (score > bestScore) { bestScore = score; bestBin = t; }
+    }
+    // choose octave so median melody sits in madhya sthayi
+    const med = percentile(vf.map(f => f.lp), 0.5);
+    const baseLog = Math.log2(440) + bestBin * 10 / 1200;
+    let best = 0, bestD = 1e9;
+    for (let k = -4; k <= 2; k++) {
+      const s = baseLog + k, d = Math.abs((med - s) * 1200 - 550);
+      if (d < bestD) { bestD = d; best = s; }
+    }
+    return Math.pow(2, best);
+  }
+
+  /** Snap a frame's pitch to nearest raga swara index (oct*12+st). Returns null if too far. */
+  /** Gamaka-aware mapping: in a wide gap between two raga swaras (>= 3 semitones, e.g. R1..G3, D1..N3),
+   *  the voice oscillating above a swara still means that lower swara, unless it gets close to the upper one. */
+  function snapGamaka(lp, saHz, sts, near = 60) {
+    if (!(saHz > 0) || !(lp === lp)) return null;
+    const c = (lp - Math.log2(saHz)) * 1200;
+    const o = Math.floor(c / 1200), r = c - o * 1200;
+    const pos = sts.map(s => s * 100).sort((a, b) => a - b);
+    pos.push(1200);
+    if (r < pos[0]) return o * 12 + pos[0] / 100;
+    for (let i = 0; i < pos.length - 1; i++) {
+      const a = pos[i], b = pos[i + 1];
+      if (r < a || r > b) continue;
+      let pick;
+      if (b - a >= 300) pick = (b - r <= near) ? b : a;
+      else pick = (r - a <= b - r) ? a : b;
+      return o * 12 + pick / 100;
+    }
+    return o * 12 + 12;
+  }
+
+  function snap(lp, saHz, sts, tol = 70) {
+    if (!(saHz > 0) || !(lp === lp)) return null;
+    const c = (lp - Math.log2(saHz)) * 1200;
+    let bi = null, bd = 1e9;
+    const o0 = Math.floor(c / 1200);
+    for (let o = o0 - 1; o <= o0 + 1; o++) for (const st of sts) {
+      const d = Math.abs(c - (o * 1200 + st * 100));
+      if (d < bd) { bd = d; bi = o * 12 + st; }
+    }
+    return bd <= tol ? bi : null;
+  }
+
+  /** Segment frames into note events [{idx|null, t0, t1}] */
+  function segment(frames, saHz, pcMap, opts = {}) {
+    if (!(saHz > 0) || !frames.length) return [];
+    const sts = Object.keys(pcMap).map(Number);
+    const minNote = opts.minNote || 0.07, minGap = opts.minGap || 0.06;
+    const tol = opts.tol || 80;
+    const g = opts.gamaka !== false;
+    // smooth the contour (~70 ms median) so fast kampita does not split notes
+    const sm = frames.map((f, i) => {
+      if (!(f.v && f.lp === f.lp)) return NaN;
+      const w = []; for (let k = -3; k <= 3; k++) { const q = frames[i + k]; if (q && q.v && q.lp === q.lp) w.push(q.lp); }
+      w.sort((a, b) => a - b); return w[w.length >> 1];
+    });
+    const lab = frames.map((f, i) => sm[i] === sm[i] ? (g ? snapGamaka(sm[i], saHz, sts) : snap(sm[i], saHz, sts, tol)) : null);
+    // runs
+    let runs = [];
+    for (let i = 0; i < frames.length; i++) {
+      const L = lab[i];
+      if (runs.length && runs[runs.length - 1].idx === L) runs[runs.length - 1].e = i;
+      else runs.push({ idx: L, s: i, e: i });
+    }
+    const dur = r => (frames[r.e].t - frames[r.s].t) + 0.0116;
+    // iteratively absorb short runs (gamaka transit / blips)
+    let changed = true, guard = 0;
+    while (changed && guard++ < 50) {
+      changed = false;
+      for (let k = 0; k < runs.length; k++) {
+        const r = runs[k];
+        const lim = r.idx === null ? minGap : minNote;
+        if (dur(r) >= lim || runs.length === 1) continue;
+        const p = runs[k - 1], n = runs[k + 1];
+        let target;
+        if (r.idx === null) target = p && p.idx !== null ? p : n; // fill short gap
+        else if (p && n && p.idx !== null && n.idx !== null) target = dur(p) >= dur(n) ? p : n;
+        else target = (p && p.idx !== null) ? p : ((n && n.idx !== null) ? n : (p || n));
+        if (!target) continue;
+        if (target === p) p.e = r.e; else n.s = r.s;
+        runs.splice(k, 1); k--; changed = true;
+      }
+      // merge neighbours with equal labels
+      const m = [];
+      for (const r of runs) {
+        if (m.length && m[m.length - 1].idx === r.idx) m[m.length - 1].e = r.e; else m.push(r);
+      }
+      if (m.length !== runs.length) changed = true;
+      runs = m;
+    }
+    // split repeated notes (re-articulation): loudness dips inside a held swara
+    const out = [];
+    const minFr = Math.max(3, Math.round(minNote / 0.0116));
+    for (const r of runs) {
+      if (r.idx === null || r.e - r.s < 2 * minFr) { out.push(r); continue; }
+      const sm = [];
+      for (let i = r.s; i <= r.e; i++) {
+        let a = 0, c = 0; for (let k = -1; k <= 1; k++) { const f = frames[i + k]; if (f) { a += f.rms; c++; } }
+        sm.push(a / c);
+      }
+      let start = 0;
+      for (let i = minFr; i < sm.length - minFr; i++) {
+        if (!(sm[i] <= sm[i - 1] && sm[i] < sm[i + 1])) continue;
+        let pre = 0, post = 0;
+        for (let k = Math.max(start, i - 3 * minFr); k < i; k++) pre = Math.max(pre, sm[k]);
+        for (let k = i + 1; k < Math.min(sm.length, i + 3 * minFr); k++) post = Math.max(post, sm[k]);
+        if (i - start >= minFr && sm[i] < 0.6 * Math.min(pre, post)) {
+          out.push({ idx: r.idx, s: r.s + start, e: r.s + i - 1 }); start = i;
+        }
+      }
+      out.push({ idx: r.idx, s: r.s + start, e: r.e });
+    }
+    let evs = out.map(r => ({ idx: r.idx, t0: frames[r.s].t, t1: frames[r.e].t + 0.0116 }));
+    if (g) evs = collapseKampita(evs, sts);
+    return opts.octaveFix === false ? evs : fixNoteOctaves(evs);
+  }
+
+  /** Fast alternation between two raga swaras with a raga swara in between (e.g. R1<->M1 around G3 in Saveri)
+   *  is how the in-between swara is sung: replace the run by that swara. */
+  function collapseKampita(evs, sts) {
+    const res = [];
+    for (let i = 0; i < evs.length;) {
+      const A = evs[i];
+      let j = i + 1;
+      if (A.idx !== null && j < evs.length && evs[j].idx !== null) {
+        const B = evs[j].idx;
+        while (j < evs.length && evs[j].idx === ((j - i) % 2 ? B : A.idx) && evs[j].t1 - evs[j].t0 < 0.4 && evs[j].t0 - evs[j - 1].t1 < 0.08) j++;
+        const lo = Math.min(A.idx, B), hi = Math.max(A.idx, B);
+        const mids = [];
+        for (let k = lo + 1; k < hi; k++) if (sts.includes(((k % 12) + 12) % 12)) mids.push(k);
+        if (j - i >= 4 && hi - lo <= 5 && mids.length === 1) {
+          res.push({ idx: mids[0], t0: A.t0, t1: evs[j - 1].t1 }); i = j; continue;
+        }
+      }
+      res.push(A); i++;
+    }
+    return res;
+  }
+
+  /** Grid quantisation: each slot gets the swara that sounds longest in it; a continuing note gives ','. */
+  function quantizeGrid(events, pcMap, unit, t0, tEnd) {
+    const notes = events.filter(e => e.idx !== null);
+    if (!notes.length) return [];
+    if (t0 == null) t0 = notes[0].t0;
+    if (tEnd == null) tEnd = notes[notes.length - 1].t1;
+    const nS = Math.ceil((tEnd - t0) / unit), slots = [];
+    let j = 0, prevEv = null;
+    for (let k = 0; k < nS; k++) {
+      const a = t0 + k * unit, b = a + unit, tot = {};
+      while (j < notes.length && notes[j].t1 <= a) j++;
+      let voiced = 0; const rep = {};
+      for (let q = j; q < notes.length && notes[q].t0 < b; q++) {
+        const e = notes[q], ov = Math.min(b, e.t1) - Math.max(a, e.t0);
+        if (ov <= 0) continue;
+        voiced += ov; tot[e.idx] = (tot[e.idx] || 0) + ov;
+        if (!rep[e.idx] || ov > rep[e.idx].ov) rep[e.idx] = { e, ov };
+      }
+      let best = null, bestOv = 0;
+      for (const k in tot) if (tot[k] > bestOv) { bestOv = tot[k]; best = rep[k].e; }
+      if (!best || voiced < 0.3 * unit) { slots.push(','); prevEv = null; continue; }
+      // same event still sounding from the previous slot -> karvai
+      if (prevEv && prevEv === best && best.t0 < a - 0.15 * unit) slots.push(',');
+      else if (prevEv && prevEv.idx === best.idx && best !== prevEv && best.t0 < a + 0.5 * unit) slots.push(symbol(best.idx, pcMap));
+      else slots.push(symbol(best.idx, pcMap));
+      prevEv = best;
+    }
+    return slots;
+  }
+
+  /** Quantise events to a symbol grid. Returns array of symbols (strings), ',' = karvai. */
+  function quantize(events, pcMap, unit, t0) {
+    const notes = events.filter(e => e.idx !== null);
+    if (!notes.length) return [];
+    if (t0 == null) t0 = notes[0].t0;
+    const slots = [];
+    let last = -1;
+    for (const e of notes) {
+      let p = Math.round((e.t0 - t0) / unit);
+      if (p <= last) p = last + 1;
+      while (slots.length < p) slots.push(',');
+      slots.push(symbol(e.idx, pcMap));
+      const endSlot = Math.max(p + 1, Math.round((e.t1 - t0) / unit));
+      while (slots.length < endSlot) slots.push(',');
+      last = slots.length - 1;
+    }
+    return slots;
+  }
+
+  /** Phrase layout (no tala grid): each sung phrase on its own line, swaras in order.
+   *  A note longer than ~1.6x the typical note gets ',' marks (one per extra typical length, max 3). */
+  function phrases(events, pcMap, opts = {}) {
+    const ns = events.filter(e => e.idx !== null);
+    if (!ns.length) return [];
+    const gap = opts.gap || 0.35, maxLen = opts.maxLen || 24;
+    const durs = ns.map(e => e.t1 - e.t0).sort((a, b) => a - b), u = Math.max(0.12, durs[durs.length >> 1]);
+    const out = []; let cur = null;
+    const flush = () => { if (cur && cur.syms.length) out.push(cur); cur = null; };
+    for (let i = 0; i < ns.length; i++) {
+      const e = ns[i], prev = ns[i - 1];
+      if (!cur || e.t0 - prev.t1 > gap || cur.count >= maxLen) { flush(); cur = { t: e.t0, syms: [], count: 0 }; }
+      const extra = Math.min(3, Math.max(0, Math.round((e.t1 - e.t0) / u - 0.6)));
+      cur.syms.push(symbol(e.idx, pcMap) + ','.repeat(extra)); cur.count++;
+    }
+    flush();
+    return out.map(p => ({ t: p.t, text: p.syms.join(' ') }));
+  }
+
+  /** Merge repeated tala cycles: consecutive cycles that mostly agree become one line (majority vote per slot) with a repeat count.
+   *  Removes one-off gamaka / tracking noise and sangati variations, keeping the tune. */
+  function mergeCycles(slots, cycLen, minAgree = 0.6) {
+    const rows = [];
+    for (let i = 0; i < slots.length; i += cycLen) { const r = slots.slice(i, i + cycLen); while (r.length < cycLen) r.push(','); rows.push(r); }
+    // sustained pitch per slot (',' continues the previous swara) and note starts
+    let last = '-';
+    const info = rows.map(r => { const p = [], on = []; for (const x of r) { if (x !== ',') last = x; p.push(last); on.push(x !== ','); } return { r, p, on }; });
+    const sim = (a, b) => { let m = 0; for (let j = 0; j < cycLen; j++) { const x = a.p[j]; if (x === b.p[j] || x === b.p[j - 1] || x === b.p[j + 1]) m++; } return m / cycLen; };
+    const majority = g => {
+      const out = [];
+      for (let j = 0; j < cycLen; j++) {
+        const c = {}; for (const x of g) c[x.p[j]] = (c[x.p[j]] || 0) + 1;
+        const p = Object.entries(c).sort((a, b) => b[1] - a[1])[0][0];
+        const ons = g.filter(x => x.p[j] === p && x.on[j]).length, holds = g.filter(x => x.p[j] === p && !x.on[j]).length;
+        const prev = out.length ? out[out.length - 1].p : null;
+        out.push({ p, on: p !== prev || ons > holds });
+      }
+      return { p: out.map(o => o.p), on: out.map(o => o.on), r: out.map(o => (o.on && o.p !== '-') ? o.p : ',') };
+    };
+    // units of 1 or 2 cycles (Pallavi lines are often 1 cycle, Anupallavi/Charanam lines 2); a unit repeats when it matches
+    const R = info.filter(x => !x.r.every(v => v === ','));
+    const out = [];
+    let i = 0;
+    while (i < R.length) {
+      // choose the unit length (1-4 cycles) whose next repeat matches best; shorter wins near-ties
+      let L = 1, bestS = -1;
+      for (let len = 1; len <= 4; len++) {
+        if (i + 2 * len > R.length) break;
+        let sm = 0; for (let k = 0; k < len; k++) sm += sim(R[i + k], R[i + len + k]); sm /= len;
+        if (sm >= minAgree && sm > bestS + 0.04) { bestS = sm; L = len; }
+      }
+      const reps = [R.slice(i, i + L)]; let j = i + L;
+      while (j + L <= R.length) {
+        const cand = R.slice(j, j + L);
+        const ok = cand.every((x, k) => sim(x, majority(reps.map(r => r[k]))) >= minAgree);
+        if (!ok) break;
+        reps.push(cand); j += L;
+      }
+      for (let k = 0; k < L && i + k < R.length; k++) {
+        const col = reps.map(r => r[k]).filter(Boolean);
+        out.push({ slots: col.length > 1 ? majority(col).r : col[0].r, count: reps.length, part: L > 1 ? k + 1 : 0, of: L });
+      }
+      i = j;
+    }
+    return out;
+  }
+
+  /** Layout symbols into tala lines. */
+  function layout(slots, angas, nadai, perLine = 2) {
+    slots = slots.slice();
+    while (slots.length && slots[slots.length - 1] === ',') slots.pop();
+    const avSize = angas.reduce((a, b) => a + b, 0) * nadai;
+    const lines = [];
+    let cur = [];
+    for (let a = 0; a * avSize < slots.length; a++) {
+      const av = slots.slice(a * avSize, (a + 1) * avSize);
+      if (av.every(x => x === ',' || x === ' ')) continue; // instrumental break: skip silent avartanam
+      while (av.length < avSize) av.push(' ');
+      let pos = 0;
+      const parts = angas.map(beats => {
+        const syms = av.slice(pos, pos + beats * nadai); pos += beats * nadai;
+        // group two beats together with a space inside long angas
+        const g = []; const gs = 2 * nadai;
+        for (let i = 0; i < syms.length; i += gs) g.push(syms.slice(i, i + gs).join(''));
+        return g.join(' ');
+      });
+      cur.push(parts.map(p => p.trimEnd()).join(' | ').trimEnd() + ' ||');
+      if (cur.length === perLine) { lines.push(cur.join(' ')); cur = []; }
+    }
+    if (cur.length) lines.push(cur.join(' '));
+    return lines;
+  }
+
+  /** Fine-tune the slot length (within +-3 %) so the grid fits the actual note onsets; keeps long songs from drifting. */
+  function refineUnit(events, u0) {
+    const on = events.filter(e => e.idx !== null && e.t1 - e.t0 >= 0.08).map(e => e.t0);
+    if (on.length < 8 || !(u0 > 0)) return u0;
+    let best = u0, bv = -1;
+    for (let u = u0 * 0.97; u <= u0 * 1.03; u += u0 * 0.0005) {
+      let re = 0, im = 0;
+      for (const t of on) { const a = 2 * Math.PI * t / u; re += Math.cos(a); im += Math.sin(a); }
+      const v = Math.hypot(re, im) - 0.002 * on.length * Math.abs(u - u0) / u0 * 100;  // slight preference for u0
+      if (v > bv) { bv = v; best = u; }
+    }
+    return best;
+  }
+
+  /** Estimate the swara-slot length (s) from note onsets: largest unit that the onsets fit. */
+  function estimateUnit(events) {
+    const on = events.filter(e => e.idx !== null && e.t1 - e.t0 >= 0.1).map(e => e.t0);
+    if (on.length < 6) return 0;
+    const sc = [];
+    let mx = 0;
+    for (let u = 0.2; u <= 1.2; u += 0.002) {
+      let re = 0, im = 0;
+      for (const t of on) { const a = 2 * Math.PI * t / u; re += Math.cos(a); im += Math.sin(a); }
+      const v = Math.hypot(re, im) / on.length; sc.push([u, v]); if (v > mx) mx = v;
+    }
+    let best = 0;
+    for (let i = 1; i < sc.length - 1; i++) {
+      const [u, v] = sc[i];
+      if (v >= 0.85 * mx && v >= sc[i - 1][1] && v >= sc[i + 1][1]) best = u; // largest good local peak
+    }
+    return best;
+  }
+
+
+  /** Choose each note's octave using melodic sense:
+   *  - small steps are normal, big leaps (especially an octave and back) are suspicious
+   *  - Carnatic melodies mostly stay between mandra Pa (-5) and tara Pa (+19)
+   *  - changing the detected octave costs a little, so real octave moves survive */
+  function fixNoteOctaves(events) {
+    const idx = []; events.forEach((e, i) => { if (e.idx !== null) idx.push(i); });
+    if (idx.length < 3) return events;
+    const SH = [-12, 0, 12], N = idx.length;
+    const leap = d => { d = Math.abs(d); return d <= 7 ? d * 0.15 : d <= 11 ? 1 + (d - 7) * 0.6 : d === 12 ? 4.5 : 6 + (d - 12); };
+    const range = x => x < -5 ? (-5 - x) * 0.8 : x > 19 ? (x - 19) * 0.8 : x > 16 ? (x - 16) * 0.2 : 0;
+    const shiftCost = s => s === 0 ? 0 : 2.2;
+    let cost = SH.map(s => range(events[idx[0]].idx + s) + shiftCost(s));
+    const back = [];
+    for (let k = 1; k < N; k++) {
+      const e = events[idx[k]], p = events[idx[k - 1]];
+      const gap = e.t0 - p.t1, w = gap > 1.0 ? 0.3 : 1;            // after a long pause a jump is less suspicious
+      const nc = [], bk = [];
+      for (let j = 0; j < 3; j++) {
+        let best = 1e9, bi = 0;
+        for (let i = 0; i < 3; i++) {
+          const c = cost[i] + w * leap((e.idx + SH[j]) - (p.idx + SH[i]));
+          if (c < best) { best = c; bi = i; }
+        }
+        nc.push(best + range(e.idx + SH[j]) + shiftCost(SH[j])); bk.push(bi);
+      }
+      cost = nc; back.push(bk);
+    }
+    let j = cost.indexOf(Math.min(...cost));
+    const choice = new Array(N); choice[N - 1] = j;
+    for (let k = N - 1; k > 0; k--) { j = back[k - 1][j]; choice[k - 1] = j; }
+    const out = events.map(e => ({ ...e }));
+    idx.forEach((ei, k) => { if (SH[choice[k]]) { out[ei].idx += SH[choice[k]]; out[ei].moved = true; } });
+    // merge neighbours that became the same note only because one of them was moved
+    const m = [];
+    for (const e of out) {
+      const L = m[m.length - 1];
+      if (L && L.idx === e.idx && e.idx !== null && (L.moved || e.moved) && e.t0 - L.t1 < 0.03) L.t1 = e.t1; else m.push(e);
+    }
+    return m.map(({ moved, ...e }) => e);
+  }
+
+  /** Octave rule from music practice: a song lives in one main octave (S..Ṡ) and borrows only a few swaras
+   *  from the neighbouring octaves (e.g. Madhyamavati: P̣ Ṇ | S R M P N Ṡ | Ṙ Ṁ).
+   *  1) pick the overall octave that puts most of the singing inside that window
+   *  2) move every note outside the window by octaves to the allowed position closest to the previous note. */
+  function octaveWindow(sts, below = 2, above = 2) {
+    const s = [...new Set(sts)].sort((a, b) => a - b);
+    const allowed = new Set([...s.slice(-below).map(x => x - 12), ...s, 12, ...s.filter(x => x > 0).slice(0, above).map(x => x + 12)]);
+    return allowed;
+  }
+  function applyOctaveRule(events, sts, below = 2, above = 2) {
+    const allowed = octaveWindow(sts, below, above);
+    const ns = events.filter(e => e.idx !== null);
+    if (!ns.length) return events;
+    let bestK = 0, bestV = -1;
+    for (const k of [-24, -12, 0, 12, 24]) {
+      let v = 0; for (const e of ns) if (allowed.has(e.idx + k)) v += e.t1 - e.t0;
+      if (v > bestV + 1e-9) { bestV = v; bestK = k; }
+    }
+    let prev = null;
+    return events.map(e => {
+      if (e.idx === null) return e;
+      let idx = e.idx + bestK;
+      if (!allowed.has(idx)) {
+        const cands = []; for (let m = -3; m <= 3; m++) if (allowed.has(idx + 12 * m)) cands.push(idx + 12 * m);
+        if (cands.length) {
+          const ref = prev === null ? 6 : prev;
+          cands.sort((a, b) => Math.abs(a - ref) - Math.abs(b - ref) || Math.abs(a - 6) - Math.abs(b - 6));
+          idx = cands[0];
+        }
+      }
+      prev = idx;
+      return { ...e, idx };
+    });
+  }
+
+  /** For playing on one instrument: move notes by octaves so each stretch (+-2.5 s) sits around madhya sthayi.
+   *  Useful for duets (male voice an octave lower) or a singer who jumps registers. */
+  function foldToOneOctave(events) {
+    const ns = events.filter(e => e.idx !== null);
+    return events.map(e => {
+      if (e.idx === null) return e;
+      const w = ns.filter(x => Math.abs(x.t0 - e.t0) < 2.5).map(x => x.idx).sort((a, b) => a - b);
+      const med = w[w.length >> 1], sh = -12 * Math.floor((med + 3) / 12);
+      let idx = e.idx + sh; const m0 = med + sh;
+      while (idx - m0 > 9) idx -= 12; while (m0 - idx > 9) idx += 12;
+      return { ...e, idx };
+    });
+  }
+
+
+  /* ===== Sa and raga detection with music knowledge ===== */
+  function fftR2(re, im) {
+    const n = re.length;
+    for (let i = 1, j = 0; i < n; i++) { let bit = n >> 1; for (; j & bit; bit >>= 1) j ^= bit; j ^= bit; if (i < j) { [re[i], re[j]] = [re[j], re[i]]; [im[i], im[j]] = [im[j], im[i]]; } }
+    for (let len = 2; len <= n; len <<= 1) {
+      const ang = -2 * Math.PI / len, wr = Math.cos(ang), wi = Math.sin(ang);
+      for (let i = 0; i < n; i += len) { let cr = 1, ci = 0;
+        for (let j = 0; j < len / 2; j++) { const a = i + j, b = a + len / 2, tr = re[b] * cr - im[b] * ci, ti = re[b] * ci + im[b] * cr;
+          re[b] = re[a] - tr; im[b] = im[a] - ti; re[a] += tr; im[a] += ti; const t = cr * wr - ci * wi; ci = cr * wi + ci * wr; cr = t; } }
+    }
+  }
+  /** Folded pitch-class energy (120 bins of 10 cents, relative to A440) of the accompaniment:
+   *  a tanpura / shruti box shows up as strong, steady Sa and Pa. */
+  function droneChroma(data, sr, include) {
+    const N = 8192, hop = Math.round(sr * 0.25), H = new Float64Array(120);
+    const re = new Float64Array(N), im = new Float64Array(N);
+    const win = new Float64Array(N); for (let i = 0; i < N; i++) win[i] = 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N);
+    let frames = 0;
+    for (let o = 0; o + N < data.length && frames < 1200; o += hop) {
+      if (include && !include((o + N / 2) / sr)) continue;   // only where the singer is silent
+      frames++;
+      for (let i = 0; i < N; i++) { re[i] = data[o + i] * win[i]; im[i] = 0; }
+      fftR2(re, im);
+      const lo = Math.ceil(90 * N / sr), hi = Math.floor(1000 * N / sr), mags = [];
+      for (let k = lo; k <= hi; k++) mags.push(Math.hypot(re[k], im[k]));
+      const med = mags.slice().sort((a, b) => a - b)[mags.length >> 1] + 1e-9;
+      for (let k = lo + 1; k < hi; k++) {
+        const m = mags[k - lo];
+        if (m < 4 * med || m < mags[k - lo - 1] || m < mags[k - lo + 1]) continue;   // spectral peaks only
+        const a = mags[k - lo - 1], c = mags[k - lo + 1], dk = 0.5 * (a - c) / (a + c - 2 * m || 1);
+        const f = (k + dk) * sr / N, cents = ((1200 * Math.log2(f / 440)) % 1200 + 1200) % 1200;
+        H[Math.round(cents / 10) % 120] += Math.log(m / med);
+      }
+    }
+    const Hs = new Float64Array(120);
+    for (let i = 0; i < 120; i++) Hs[i] = 0.25 * H[(i + 119) % 120] + 0.5 * H[i] + 0.25 * H[(i + 1) % 120];
+    const mx = Math.max(...Hs), mean = Hs.reduce((x, y) => x + y, 0) / 120;
+    if (frames < 12) return { H: Hs.map(() => 0), peaky: 0 };   // too little silence to judge
+    return { H: Hs.map(v => v / (mx || 1)), peaky: mx / (mean || 1) };   // peaky > ~3: a clear drone
+  }
+
+  /** Detect Sa and raga together.
+   *  vocal: which notes are sung (held notes count more) · drone: tanpura Sa+Pa · endings: phrases rest on Sa/Pa
+   *  · simpler ragas preferred when a bigger raga only adds unused notes. */
+  function detectKey(frames, ragaNames, drone) {
+    const vf = frames.filter(f => f.v && f.lp === f.lp);
+    if (vf.length < 40) return null;
+    const H = new Float64Array(120);
+    for (let i = 1; i < frames.length - 1; i++) {
+      const f = frames[i]; if (!(f.v && f.lp === f.lp)) continue;
+      const a = frames[i - 1].lp, b = frames[i + 1].lp;
+      const steady = (a === a && b === b && Math.abs(b - a) * 1200 < 25) ? 1 : 0.25;
+      const c = ((f.lp - Math.log2(440)) * 1200 % 1200 + 1200) % 1200;
+      H[Math.round(c / 10) % 120] += steady;
+    }
+    const tot = H.reduce((x, y) => x + y, 0) || 1;
+    // phrase endings: the last steady pitch before a pause of 0.4 s
+    const ends = [];
+    for (let i = 1; i < frames.length; i++) {
+      if (frames[i - 1].v && !frames[i].v) {
+        let j = i; while (j < frames.length && !frames[j].v) j++;
+        if ((j - i) * 0.0116 >= 0.4) { const w = []; for (let k = i - 1; k >= Math.max(0, i - 14); k--) if (frames[k].v && frames[k].lp === frames[k].lp) w.push(frames[k].lp);
+          if (w.length > 5) { w.sort((x, y) => x - y); ends.push(((w[w.length >> 1] - Math.log2(440)) * 1200 % 1200 + 1200) % 1200); } }
+      }
+    }
+    const useDrone = drone && drone.peaky > 3;
+    let best = null; const cands = [];
+    for (const name of ragaNames) {
+      const pm = ragaPcs(...RAGAS[name]), sts = Object.keys(pm).map(Number), hasP = sts.includes(7);
+      for (let t = 0; t < 120; t++) {
+        let sv = 0; const per = new Float64Array(12);
+        for (let b = 0; b < 120; b++) {
+          if (!H[b]) continue;
+          const rel = ((b - t) * 10 + 1200) % 1200, st = Math.round(rel / 100) % 12, dev = Math.abs(rel - Math.round(rel / 100) * 100);
+          if (sts.includes(st) && dev <= 40) { sv += H[b]; per[st] += H[b]; } else sv -= 0.8 * H[b];
+        }
+        sv /= tot;
+        const unused = sts.filter(st => per[st] / tot < 0.03).length;
+        let se = 0;
+        for (const e of ends) { const rel = ((e - t * 10) % 1200 + 1200) % 1200; if (rel < 40 || rel > 1160) se += 1; else if (hasP && Math.abs(rel - 700) < 40) se += 0.6; }
+        se = ends.length ? se / ends.length : 0;
+        const sd = useDrone ? drone.H[t] + 0.5 * drone.H[(t + 70) % 120] : 0;
+        const score = sv - 0.12 * unused + 0.35 * se + (useDrone ? 0.5 * sd : 0);
+        cands.push({ score, t, name });
+        if (!best || score > best.score) best = { score, t, name, sv, se, sd, unused };
+      }
+    }
+    // octave: median melody in madhya sthayi
+    const med = percentile(vf.map(f => f.lp), 0.5);
+    // Sa octave: the one that puts most of the singing inside main octave + a few swaras either side (-5 .. +17 semitones)
+    const lps = vf.map(f => f.lp);
+    const toHz = t => { const base = Math.log2(440) + t * 10 / 1200; let sa = base, bv = -1;
+      for (let k = -4; k <= 2; k++) { const s0 = base + k; let v = 0, core = 0;
+        for (const x of lps) { const c = (x - s0) * 1200; if (c >= -550 && c <= 1750) v++; if (c >= -50 && c <= 1250) core++; }
+        const sc = v + 0.001 * core; if (sc > bv) { bv = sc; sa = s0; } }
+      return Math.pow(2, sa); };
+    // top alternatives with different Sa (at least 50 cents apart)
+    cands.sort((a, b) => b.score - a.score);
+    const alts = [];
+    for (const c of cands) {
+      if (alts.some(a => { const d = Math.abs(a.t - c.t) % 120; return Math.min(d, 120 - d) < 5; })) continue;
+      alts.push({ raga: c.name, saHz: toHz(c.t), score: c.score, t: c.t });
+      if (alts.length === 3) break;
+    }
+    return { saHz: toHz(best.t), raga: best.name, score: best.score, drone: useDrone, detail: best, alts };
+  }
+
+  /* ===== Flat notes: ignore gamaka, keep the swara the singer means ===== */
+  function nearestSw(c, pos) { // pos: sorted cents of raga swaras across octaves
+    let b = pos[0], bd = 1e9; for (const p of pos) { const d = Math.abs(c - p); if (d < bd) { bd = d; b = p; } } return b;
+  }
+  function segmentFlat(frames, saHz, pcMap, opts = {}) {
+    if (!(saHz > 0) || !frames.length) return [];
+    const minNote = Math.max(opts.minNote || 0.12, 0.08), HOP = 0.0116;
+    const sts = Object.keys(pcMap).map(Number);
+    const pos = []; for (let o = -3; o <= 3; o++) for (const s of sts) pos.push(o * 1200 + s * 100);
+    pos.sort((a, b) => a - b);
+    const ls = Math.log2(saHz);
+    const c = frames.map(f => (f.v && f.lp === f.lp) ? (f.lp - ls) * 1200 : NaN);
+    // steady = pitch range within +-80 ms below 60 cents
+    const W = 4, n = c.length, steady = new Array(n).fill(false);
+    for (let i = 0; i < n; i++) {
+      if (c[i] !== c[i]) continue;
+      let lo = 1e9, hi = -1e9, cnt = 0;
+      for (let k = i - W; k <= i + W; k++) { const v = c[k]; if (v === v && v !== undefined) { lo = Math.min(lo, v); hi = Math.max(hi, v); cnt++; } }
+      steady[i] = cnt >= W && hi - lo < 50;
+    }
+    // runs of steady / moving / silent
+    const runs = [];
+    for (let i = 0; i < n; i++) {
+      const k = c[i] !== c[i] ? 'x' : (steady[i] ? 's' : 'm');
+      if (runs.length && runs[runs.length - 1].k === k) runs[runs.length - 1].e = i; else runs.push({ k, s: i, e: i });
+    }
+    const dur = r => (r.e - r.s + 1) * HOP;
+    const vals = r => { const a = []; for (let i = r.s; i <= r.e; i++) if (c[i] === c[i]) a.push(c[i]); return a.sort((x, y) => x - y); };
+    for (const r of runs) {
+      if (r.k === 'x') { r.idx = null; continue; }
+      const v = vals(r);
+      if (r.k === 's') { r.idx = nearestSw(v[v.length >> 1], pos) / 100; continue; }
+      if (dur(r) < 0.12) { r.idx = undefined; continue; }               // short glide: belongs to neighbours
+      const lo = v[Math.floor(v.length * 0.1)], hi = v[Math.floor(v.length * 0.9)];
+      if (hi - lo < 90) { r.idx = nearestSw(v[v.length >> 1], pos) / 100; continue; }
+      // where does the voice dwell? count frames near each raga swara
+      const dw = new Map();
+      for (const x of v) { const p = nearestSw(x, pos); if (Math.abs(x - p) <= 50) dw.set(p, (dw.get(p) || 0) + 1); }
+      const ranked = [...dw.entries()].sort((a, b) => b[1] - a[1]);
+      const mid = pos.filter(p => p > lo + 50 && p < hi - 50);
+      // a back-and-forth shake (several turns) between two swaras around one in-between swara means that swara (e.g. Saveri G)
+      let turns = 0; for (let i = r.s + 2; i < r.e - 1; i++) { const a = c[i - 2], b = c[i], d2 = c[i + 2]; if (a === a && b === b && d2 === d2 && (b - a) * (d2 - b) < 0 && Math.abs(b - a) > 15) turns++; }
+      if (mid.length === 1 && turns >= 6 && hi - lo >= 250) { r.idx = mid[0] / 100; continue; }
+      if (!ranked.length) { r.idx = nearestSw(v[v.length >> 1], pos) / 100; continue; }
+      let pick = ranked[0][0];
+      // near-tie between two dwell points: Carnatic convention favours the lower one (kampita from below)
+      if (ranked[1] && ranked[1][1] >= 0.75 * ranked[0][1] && ranked[1][0] < pick) pick = ranked[1][0];
+      r.idx = pick / 100;
+    }
+    // give short glides to neighbours (split in the middle)
+    for (let k = 0; k < runs.length; k++) {
+      const r = runs[k]; if (r.idx !== undefined) continue;
+      const p = runs[k - 1], q = runs[k + 1];
+      const pv = p && p.idx != null, qv = q && q.idx != null;
+      if (pv && qv) { const m = (r.s + r.e) >> 1; p.e = m; q.s = m + 1; r.dead = true; }
+      else if (pv) { p.e = r.e; r.dead = true; } else if (qv) { q.s = r.s; r.dead = true; } else r.idx = null;
+    }
+    let ev = runs.filter(r => !r.dead);
+    // merge equal neighbours, absorb notes shorter than minNote, bridge short silences
+    const merge = a => { const m = []; for (const r of a) { if (m.length && m[m.length - 1].idx === r.idx) m[m.length - 1].e = r.e; else m.push({ ...r }); } return m; };
+    ev = merge(ev);
+    for (let guard = 0; guard < 30; guard++) {
+      let ch = false;
+      for (let k = 0; k < ev.length; k++) {
+        const r = ev[k], lim = r.idx === null ? 0.08 : minNote;
+        if (dur(r) >= lim || ev.length < 2) continue;
+        const p = ev[k - 1], q = ev[k + 1];
+        const pv = p && p.idx !== null, qv = q && q.idx !== null;
+        let t = null;
+        if (r.idx === null) t = (pv && qv && p.idx === q.idx) ? p : null;     // silence inside one note
+        else t = pv && qv ? (dur(p) >= dur(q) ? p : q) : (pv ? p : (qv ? q : null));
+        if (!t) continue;
+        if (t === p) p.e = r.e; else q.s = r.s;
+        ev.splice(k, 1); k--; ch = true;
+      }
+      const m = merge(ev); if (m.length !== ev.length) ch = true; ev = m;
+      if (!ch) break;
+    }
+    // repeated swara: split on loudness dips
+    const out = [], minFr = Math.round(minNote / HOP);
+    for (const r of ev) {
+      if (r.idx === null || r.e - r.s < 2 * minFr) { out.push(r); continue; }
+      let start = r.s;
+      for (let i = r.s + minFr; i < r.e - minFr; i++) {
+        const a = frames[i].rms;
+        if (!(a <= frames[i - 1].rms && a < frames[i + 1].rms)) continue;
+        let pre = 0, post = 0;
+        for (let k = Math.max(start, i - 2 * minFr); k < i; k++) pre = Math.max(pre, frames[k].rms);
+        for (let k = i + 1; k < Math.min(r.e, i + 2 * minFr); k++) post = Math.max(post, frames[k].rms);
+        if (i - start >= minFr && a < 0.55 * Math.min(pre, post)) { out.push({ idx: r.idx, s: start, e: i - 1 }); start = i; }
+      }
+      out.push({ idx: r.idx, s: start, e: r.e });
+    }
+    const evs = out.map(r => ({ idx: r.idx, t0: frames[r.s].t, t1: frames[r.e].t + HOP }));
+    return opts.octaveFix === false ? evs : fixNoteOctaves(evs);
+  }
+
+  /** Fill short holes in the separated-vocal pitch track with the original mix's pitch
+   *  (separation can drop notes sung exactly on the tanpura's Sa or Pa). */
+  function fillGaps(vf, mf, maxGap = 1.6) {
+    if (!mf || !mf.length) return 0;
+    let filled = 0, i = 0;
+    const n = Math.min(vf.length, mf.length);
+    while (i < n) {
+      if (vf[i].v) { i++; continue; }
+      let j = i; while (j < n && !vf[j].v) j++;
+      const gap = (j - i) * 0.0116;
+      if (i > 0 && j < n && gap <= maxGap) {
+        const ref = (vf[i - 1].lp + vf[j].lp) / 2;
+        for (let k = i; k < j; k++) {
+          const m = mf[k];
+          if (m.v && m.lp === m.lp && Math.abs(m.lp - ref) * 1200 < 900) { vf[k].v = true; vf[k].lp = m.lp; vf[k].f0 = m.f0; vf[k].rms = Math.max(vf[k].rms, m.rms * 0.5); vf[k].filled = true; filled++; }
+        }
+      }
+      i = j;
+    }
+    return filled;
+  }
+
+  /* ===== Alapane detection: sections with no steady beat in the original mix ===== */
+  function onsetEnv(data, sr) {
+    const hop = Math.round(sr * 0.0116), n = Math.floor(data.length / hop) - 1, env = new Float32Array(Math.max(0, n));
+    let prev = 0;
+    for (let i = 0; i < n; i++) {
+      let e = 0; const o = i * hop;
+      for (let j = 1; j < hop; j++) { const d = data[o + j] - data[o + j - 1]; e += d * d; }
+      const l = Math.log(1e-9 + e); env[i] = Math.max(0, l - prev); prev = l;
+    }
+    return { env, fps: sr / hop };
+  }
+  /** Returns [{t0,t1,beat:true|false}] in 2 s steps. No-beat stretches = alapane / free singing. */
+  function rhythmMap(data, sr, beatSec) {
+    const { env, fps } = onsetEnv(data, sr);
+    if (!(beatSec > 0) || env.length < fps * 8) return [];
+    const L = Math.round(beatSec * fps), win = Math.round(6 * fps), step = Math.round(2 * fps), res = [];
+    for (let s = 0; s + win <= env.length; s += step) {
+      let m = 0; for (let i = s; i < s + win; i++) m += env[i]; m /= win;
+      let a0 = 0, aL = 0, aH = 0;
+      for (let i = s; i < s + win; i++) {
+        const x = env[i] - m; a0 += x * x;
+        if (i + L < s + win) aL += x * (env[i + L] - m);
+        if (i + (L >> 1) < s + win) aH += x * (env[i + (L >> 1)] - m);
+      }
+      res.push({ t0: s / fps, t1: (s + win) / fps, r: a0 > 0 ? Math.max(aL, aH) / a0 : 0 });
+    }
+    const rs = res.map(x => x.r).sort((a, b) => a - b), top = rs[Math.floor(rs.length * 0.8)];
+    const thr = Math.max(0.08, 0.35 * top);
+    for (const x of res) x.beat = top < 0.1 ? true : x.r >= thr;   // no percussion at all: keep everything
+    res.noPerc = top < 0.1;
+    // an alapane is a sustained stretch: ignore no-beat runs shorter than 3 windows (about 10 s)
+    for (let i = 0; i < res.length;) {
+      if (res[i].beat) { i++; continue; }
+      let j = i; while (j < res.length && !res[j].beat) j++;
+      if (j - i < 3) for (let k = i; k < j; k++) res[k].beat = true;
+      i = j;
+    }
+    return res;
+  }
+  /** Fine-tune beat period and phase together (+-2 %) against the onset envelope of the whole recording. */
+  function refineBeat(data, sr, beat0) {
+    const { env, fps } = onsetEnv(data, sr);
+    if (!(beat0 > 0) || env.length < fps * 6) return { beat: beat0, phase: 0 };
+    // light smoothing so +-1 frame jitter still counts
+    const e = new Float32Array(env.length);
+    for (let i = 1; i < env.length - 1; i++) e[i] = 0.25 * env[i - 1] + 0.5 * env[i] + 0.25 * env[i + 1];
+    let best = { beat: beat0, phase: 0, v: -1 };
+    for (let T = beat0 * 0.98; T <= beat0 * 1.02; T += beat0 * 0.0005) {
+      const L = T * fps;
+      for (let ph = 0; ph < L; ph += 1) {
+        let v = 0, n = 0;
+        for (let x = ph; x < e.length; x += L) { v += e[Math.round(x)]; n++; }
+        v /= n;
+        if (v > best.v) best = { beat: T, phase: ph / fps, v };
+      }
+    }
+    return best;
+  }
+
+  /** Beat phase (s): offset of the beat grid that best matches the onsets. */
+  function beatPhase(data, sr, beatSec) {
+    const { env, fps } = onsetEnv(data, sr), L = beatSec * fps;
+    let best = 0, bv = -1;
+    for (let ph = 0; ph < L; ph += 1) {
+      let s = 0; for (let x = ph; x < env.length; x += L) s += env[Math.round(x)] || 0;
+      if (s > bv) { bv = s; best = ph; }
+    }
+    return best / fps;
+  }
+  /** Where the tala starts: first grid beat with a real stroke, inside the first section that has a beat. */
+  function talaStart(data, sr, map, phase, beatSec) {
+    const first = (map || []).find(x => x.beat);
+    if (!first) return null;
+    const { env, fps } = onsetEnv(data, sr);
+    const strength = t => { let m = 0; const c = Math.round(t * fps); for (let k = c - 4; k <= c + 4; k++) m = Math.max(m, env[k] || 0); return m; };
+    const t0 = phase + Math.ceil((Math.max(0, first.t0 - 6) - phase) / beatSec) * beatSec;
+    const beats = []; for (let t = t0; t < first.t0 + 30 && t * fps < env.length; t += beatSec) beats.push(t);
+    const st = beats.map(strength), ref = st.slice().sort((x, y) => x - y)[Math.floor(st.length * 0.75)];
+    for (let i = 0; i < beats.length; i++) if (st[i] >= 0.5 * ref && st[i + 1] >= 0.3 * ref && st[i + 2] >= 0.3 * ref) return beats[i];
+    return beats[0];
+  }
+  function isBeat(map, t) {
+    if (!map || !map.length) return true;
+    let any = false;
+    for (const x of map) if (t >= x.t0 && t < x.t1) { if (x.beat) return true; any = true; }
+    return !any;
+  }
+
+  /** Beat period (s) from the rhythm of the ORIGINAL mix: onset envelope autocorrelation. */
+  function estimateBeat(data, sr) {
+    const hop = Math.round(sr * 0.0116), n = Math.floor(data.length / hop) - 1;
+    if (n < 400) return 0;
+    const env = new Float32Array(n);
+    let prev = 0;
+    for (let i = 0; i < n; i++) {           // high-passed frame energy (first difference emphasises attacks)
+      let e = 0; const o = i * hop;
+      for (let j = 1; j < hop; j++) { const d = data[o + j] - data[o + j - 1]; e += d * d; }
+      const l = Math.log(1e-9 + e);
+      env[i] = Math.max(0, l - prev); prev = l;
+    }
+    const mean = env.reduce((a, b) => a + b, 0) / n;
+    for (let i = 0; i < n; i++) env[i] -= mean;
+    const fps = sr / hop, lo = Math.floor(0.3 * fps), hi = Math.ceil(1.5 * fps);
+    const ac = new Float64Array(hi + 2);
+    for (let L = lo - 1; L <= hi + 1; L++) { let s = 0; for (let i = 0; i + L < n; i++) s += env[i] * env[i + L]; ac[L] = s / (n - L); }
+    // prefer periods in the common 50..130 BPM band, weight by a broad prior around 80 BPM
+    let best = 0, bv = -1e9;
+    for (let L = lo; L <= hi; L++) {
+      if (!(ac[L] >= ac[L - 1] && ac[L] >= ac[L + 1])) continue;
+      const bpm = 60 * fps / L, w = Math.exp(-0.5 * Math.pow(Math.log2(bpm / 80) / 0.6, 2));
+      if (ac[L] * w > bv) { bv = ac[L] * w; best = L; }
+    }
+    if (!best) return 0;
+    const a = ac[best - 1], b = ac[best], c = ac[best + 1], den = a + c - 2 * b;
+    return (best + (Math.abs(den) > 1e-12 ? 0.5 * (a - c) / den : 0)) / fps;
+  }
+
+  return { F_MAX, applyOctaveRule, octaveWindow, mergeCycles, phrases, removeJitter, refineBeat, refineUnit, droneChroma, detectKey, foldToOneOctave, fixNoteOctaves, fixFrameOctaves, fillGaps, beatPhase, talaStart, segmentFlat, rhythmMap, isBeat, quantizeGrid, collapseKampita, estimateBeat, estimateUnit, SWARA_PC, RAGAS, TALAS, SPOKEN, parseScale, ragaPcs, prettyScale, symbol, spoken, fullName,
+    yin, rmsOf, prepare, analyze, voicing, detectSa, snap, snapGamaka, segment, quantize, layout, cents, percentile };
+})();
+
+
+</script>
+<script>
+(() => {
+const $ = id => document.getElementById(id);
+const C = Core;
+const NOTE = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const KATTAI = ['1','1½','2','2½','3','4','4½','5','5½','6','6½','7'];
+
+const S = {
+  frames: [], events: [], liveFrames: [], mode: 'idle', playhead: 0, duration: 0,
+  sa: 146.8, span: 8, sel: null, audio: null, blob: null, name: '', yMin: -500, yMax: 1700,
+  ovCache: null, recBlob: null, taps: [], lastFocus: null,
+};
+let mic = null; // {stream, actx, an, buf, rec, chunks, t0}
+
+/* ---------- helpers ---------- */
+function status(t) { $('status').textContent = t; }
+function progress(p) { $('progress').style.width = (p >= 1 || p <= 0 ? 0 : p * 100) + '%'; }
+function toast(t) { const e = $('toast'); e.textContent = t; e.style.opacity = 1; clearTimeout(toast.h); toast.h = setTimeout(() => e.style.opacity = 0, 1800); }
+const fmt = t => { const m = Math.floor(t / 60), s = t - m * 60; return m + ':' + s.toFixed(1).padStart(4, '0'); };
+const esc = s => s.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function download(name, text, type = 'text/plain') {
+  const blob = text instanceof Blob ? text : new Blob([text], { type: type + ';charset=utf-8' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+async function copy(text) { try { await navigator.clipboard.writeText(text); toast('Copied'); } catch (e) { toast('Copy blocked by the browser'); } }
+const pcMap = () => C.ragaPcs($('aro').value, $('avaro').value);
+const settings = () => ({ sens: +$('sens').value, minNote: (+$('minNote').value || 80) / 1000, tol: +$('tol').value || 80 });
+
+/* ---------- settings UI ---------- */
+$('raga').add(new Option('Auto-detect', 'auto'));
+for (const r of Object.keys(C.RAGAS)) $('raga').add(new Option(r, r));
+const AUTO_RAGAS = Object.keys(C.RAGAS).filter(r => !/Chromatic/.test(r));
+for (const t of Object.keys(C.TALAS)) $('tala').add(new Option(t + ' (' + C.TALAS[t].join('+') + ')', t));
+for (let m = 36; m <= 71; m++) {
+  const hz = 440 * Math.pow(2, (m - 69) / 12);
+  $('saNote').add(new Option(`${NOTE[m % 12]}${Math.floor(m / 12) - 1}  (${KATTAI[m % 12]} kattai)  ${hz.toFixed(1)} Hz`, m));
+}
+$('saNote').add(new Option('custom', 'custom'));
+function applyRaga(name) { const r = name || $('raga').value; if (r === 'auto' || !C.RAGAS[r]) return; const [a, b] = C.RAGAS[r]; $('aro').value = a; $('avaro').value = b; }
+$('raga').value = 'auto'; applyRaga('Saveri');
+$('raga').onchange = () => { applyRaga(); if ($('raga').value === 'auto') $('autoSa').checked = true; reprocess(); };
+function ragaName() { return $('raga').value === 'auto' ? (S.detRaga || 'Auto') : $('raga').value; }
+function showAlts(k) {
+  const box = $('keyAlts'); box.innerHTML = '';
+  if (!k || !k.alts) { $('keyRow').style.display = 'none'; return; }
+  $('keyRow').style.display = '';
+  k.alts.forEach((alt, i) => {
+    const b = document.createElement('button');
+    const m = 69 + 12 * Math.log2(alt.saHz / 440), r = Math.round(m);
+    b.textContent = `${i === 0 ? '✓ ' : ''}${alt.raga}, Sa ${NOTE[((r % 12) + 12) % 12]}${Math.floor(r / 12) - 1}`;
+    b.title = 'Use this raga and Sa';
+    b.onclick = () => { $('raga').value = alt.raga; applyRaga(alt.raga); $('autoSa').checked = false; setSa(alt.saHz); reprocess(); };
+    box.appendChild(b);
+  });
+}
+['aro', 'avaro'].forEach(id => $(id).onchange = reprocess);
+['sens', 'minNote', 'tol', 'gamaka', 'noteMode', 'octMode'].forEach(id => $(id).onchange = reprocess);
+['layout', 'nadai', 'tala', 'bpm', 'perLine', 'lyricIn'].forEach(id => $(id).addEventListener('change', () => autoRe()));
+
+function setSa(hz, quiet) {
+  if (!(hz > 0)) return;
+  S.sa = hz; $('saHz').value = hz.toFixed(1);
+  const m = 69 + 12 * Math.log2(hz / 440), r = Math.round(m), dev = Math.round((m - r) * 100);
+  $('saNote').value = (Math.abs(dev) <= 25 && r >= 36 && r <= 71) ? r : 'custom';
+  if (!quiet) status(`Sa = ${hz.toFixed(1)} Hz ≈ ${NOTE[((r % 12) + 12) % 12]}${Math.floor(r / 12) - 1} ${dev >= 0 ? '+' : ''}${dev} cents`);
+}
+$('saNote').onchange = () => {
+  const v = $('saNote').value; if (v === 'custom') return;
+  $('autoSa').checked = false; setSa(440 * Math.pow(2, (+v - 69) / 12)); reprocess();
+};
+$('saHz').onchange = () => { $('autoSa').checked = false; setSa(+$('saHz').value); reprocess(); };
+$('autoSa').onchange = reprocess;
+$('btnDetectSa').onclick = () => { $('autoSa').checked = true; reprocess(); };
+$('btnSaUp').onclick = () => { $('autoSa').checked = false; setSa(S.sa * 2); reprocess(); };
+$('btnSaDn').onclick = () => { $('autoSa').checked = false; setSa(S.sa / 2); reprocess(); };
+setSa(146.8, true);
+
+$('btnTap').onclick = () => {
+  const now = performance.now();
+  if (S.taps.length && now - S.taps[S.taps.length - 1] > 2000) S.taps = [];
+  S.taps.push(now);
+  if (S.taps.length >= 3) {
+    const iv = (S.taps[S.taps.length - 1] - S.taps[0]) / (S.taps.length - 1);
+    $('bpm').value = Math.round(60000 / iv);
+  }
+  $('btnTap').textContent = 'Tap (' + S.taps.length + ')';
+};
+
+/* ---------- analysis pipeline ---------- */
+function reprocess() {
+  const fr = S.frames; if (!fr.length) { draw(); return; }
+  const st = settings();
+  C.voicing(fr, st.sens);
+  if ($('autoSa').checked) {
+    const names = $('raga').value === 'auto' ? AUTO_RAGAS : [$('raga').value];
+    const k = C.detectKey(fr, names, S.drone);
+    if (k) {
+      setSa(k.saHz);
+      if ($('raga').value === 'auto') { S.detRaga = k.raga; applyRaga(k.raga); $('raga').options[0].text = 'Auto: ' + k.raga; }
+      S.key = k; showAlts(k);
+    }
+  }
+  const pm = pcMap();
+  S.events = $('noteMode').value === 'flat'
+    ? C.segmentFlat(fr, S.sa, pm, { minNote: Math.max(0.12, st.minNote) })
+    : C.segment(fr, S.sa, pm, { minNote: st.minNote, tol: st.tol, gamaka: $('gamaka').checked });
+  S.disp = dispNotes(S.events);
+  const cs = fr.filter(f => f.v && f.lp === f.lp).map(f => (f.lp - Math.log2(S.sa)) * 1200);
+  if (cs.length) {
+    S.yMin = Math.max(-1300, Math.min(-200, C.percentile(cs, 0.01) - 150));
+    S.yMax = Math.min(4200, Math.max(1300, C.percentile(cs, 0.99) + 150));
+  }
+  buildOverview(); draw();
+  autoRe();
+}
+/** The notes shown everywhere (graph, big label, notation) after the octave setting. */
+function dispNotes(evs) {
+  const om = $('octMode').value, sts = Object.keys(pcMap()).map(Number);
+  return om === 'one' ? C.foldToOneOctave(evs) : om === 'rule' ? C.applyOctaveRule(evs, sts) : evs;
+}
+/** Re-transcribe automatically after a setting changes (only once a transcription exists). */
+function autoRe() { if (S.duration && S.lastTr && typeof reTranscribe === 'function') reTranscribe(); }
+
+function makeAudio(url) {
+  const a = new Audio(url);
+  a.preservesPitch = true; a.mozPreservesPitch = true; a.webkitPreservesPitch = true;
+  a.playbackRate = +$('speed').value;
+  a.onplay = () => { $('btnPlay').textContent = '❚❚'; S.mode = 'play'; };
+  a.onpause = a.onended = () => { $('btnPlay').textContent = '▶'; if (S.mode === 'play') S.mode = 'idle'; };
+  return a;
+}
+function setSource() {
+  const want = $('listen').value === 'voc' && S.vocUrl ? S.vocUrl : S.origUrl;
+  if (!want || (S.audio && S.audio.src === want)) return;
+  const t = S.audio ? S.audio.currentTime : 0, playing = S.audio && !S.audio.paused;
+  if (S.audio) { S.audio.onpause = null; S.audio.pause(); }
+  S.audio = makeAudio(want);
+  S.audio.addEventListener('loadedmetadata', () => { S.audio.currentTime = t; if (playing) S.audio.play().catch(() => {}); }, { once: true });
+}
+$('listen').onchange = setSource;
+
+async function loadBlob(blob, name) {
+  stopPlayback();
+  S.blob = blob; S.name = name || 'audio';
+  if (S.origUrl) URL.revokeObjectURL(S.origUrl);
+  if (S.vocUrl) URL.revokeObjectURL(S.vocUrl);
+  S.origUrl = URL.createObjectURL(blob); S.vocUrl = null; S.vocBlob = null; S.audio = null;
+  $('btnSaveVoc').disabled = true;
+  status('Decoding ' + S.name + ' …'); progress(0.02);
+  let buf;
+  try {
+    const ab = await blob.arrayBuffer();
+    const oc = new OfflineAudioContext(1, 1, 44100);
+    buf = await oc.decodeAudioData(ab);
+  } catch (e) { status('Could not decode this file. Try mp3, m4a, wav, mp4 or webm.'); progress(0); return; }
+  let ch = []; for (let i = 0; i < buf.numberOfChannels; i++) ch.push(buf.getChannelData(i));
+  S.duration = buf.duration;
+  let note = '', share = 0;
+  if ($('sepOn').checked) {
+    if (Sep.ready()) {
+      status('Separating vocals from the music (' + Sep.backend() + ') …');
+      const t0 = performance.now();
+      try {
+        const voc = await Sep.run(ch, p => progress(0.02 + p * 0.6));
+        S.vocBlob = Sep.wav(voc, buf.sampleRate); S.vocUrl = URL.createObjectURL(S.vocBlob);
+        ch = voc; share = 0.62; $('btnSaveVoc').disabled = false;
+        note = ` Vocals separated in ${((performance.now() - t0) / 1000).toFixed(1)} s.`;
+      } catch (e) { note = ' Vocal separation failed (' + e.message + '); analysed the full mix.'; }
+    } else note = ' Vocal model not loaded, so the full mix was analysed.';
+  }
+  setSource();
+  { // tempo from the rhythm of the original mix (drums, tala), more reliable than the voice
+    const orig = []; for (let i = 0; i < buf.numberOfChannels; i++) orig.push(buf.getChannelData(i));
+    const po = C.prepare(orig, buf.sampleRate); S.beat = C.estimateBeat(po.data, po.sr);
+    if (S.beat) { const rb = C.refineBeat(po.data, po.sr, S.beat); S.beat = rb.beat; S.phaseFine = rb.phase; }
+    S.rhythm = S.beat ? C.rhythmMap(po.data, po.sr, S.beat) : [];
+    S.orig = po;
+    S.phase = S.beat ? S.phaseFine : 0;
+    S.talaStart = S.beat && !S.rhythm.noPerc ? C.talaStart(po.data, po.sr, S.rhythm, S.phase, S.beat) : null;
+  }
+  const p = C.prepare(ch, buf.sampleRate);
+  status('Finding pitch …');
+  S.frames = await C.analyze(p.data, p.sr, {}, x => progress(share + x * (1 - share)));
+  { // drone (tanpura / shruti) = steady pitch in the original audio while the singer is silent
+    const fr = S.frames, silent = t => { const i = Math.round(t / 0.0116); let v = 0; for (let k = i - 20; k <= i + 20; k++) if (fr[k] && fr[k].f0 > 0 && fr[k].rms > 0.02) v++; return v < 3; };
+    S.drone = S.orig ? C.droneChroma(S.orig.data, S.orig.sr, silent) : null; S.orig = null;
+  }
+  progress(0);
+  S.sel = null; S.playhead = 0; S.mode = 'idle';
+  reprocess();
+  autoBpm(true);
+  const quiet = p.peak < 0.01 ? ` Input was very quiet (peak ${(20 * Math.log10(p.peak || 1e-9)).toFixed(0)} dB); results may be noise.` : '';
+  const vc = S.frames.filter(f => f.v).length;
+  status(`${S.name}: ${fmt(S.duration)}, ${S.events.filter(e => e.idx !== null).length} notes found. ${ragaName()}, Sa = ${S.sa.toFixed(1)} Hz, tempo ≈ ${$('bpm').value} BPM.${note}${quiet}` +
+    (vc < 30 ? ' Almost no singing detected: raise Sensitivity or check that the file has audible voice.' : ''));
+  $('app').classList.add('has-song');
+  ['btnAutoBpm', 'btnPlay', 'btnDetectSa', 'btnSelStart', 'btnSelEnd', 'btnTrAll', 'btnTrSel'].forEach(id => $(id).disabled = false);
+  updateSel();
+  if (!$('songTitle').value.trim()) $('songTitle').value = S.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').slice(0, 80);
+  S.lastTr = 'all'; reTranscribe();   // show notation right away
+}
+
+function autoBpm(quiet) {
+  if (S.beat && !S.sel) {
+    $('bpm').value = Math.round(60 / S.beat);
+    if (!quiet) status('Tempo from the rhythm ≈ ' + $('bpm').value + ' BPM. Use Tap if the song feels twice or half as fast.');
+    return;
+  }
+  const r = S.sel || { a: 0, b: S.duration };
+  const u = C.estimateUnit(S.events.filter(e => e.t0 >= r.a && e.t0 < r.b));
+  if (!u) { if (!quiet) status('Not enough notes to estimate the tempo.'); return; }
+  const nd = $('nadai').value === 'auto' ? 2 : +$('nadai').value;
+  $('bpm').value = Math.round(60 / u / nd);
+  if (!quiet) status('Tempo ≈ ' + $('bpm').value + ' BPM. Adjust if the song runs at double or half speed.');
+}
+$('btnAutoBpm').onclick = () => autoBpm(false);
+
+/* ---------- vocal model ---------- */
+function sepState(t, ok) { const e = $('sepState'); e.textContent = t; e.style.color = ok ? 'var(--acc)' : 'var(--warn)'; }
+$('btnModel').onclick = () => $('modelFiles').click();
+$('modelFiles').onchange = async e => {
+  const files = [...e.target.files]; e.target.value = '';
+  if (!files.length) return;
+  sepState('loading model …');
+  try {
+    const be = await Sep.loadFiles(files);
+    sepState('AI model ready (' + be + ')', true); $('modelHint').style.display = 'none';
+    if (S.blob && $('sepOn').checked) loadBlob(S.blob, S.name);
+  } catch (err) { sepState('model not loaded'); status(err.message); }
+};
+$('sepOn').onchange = () => { if (S.blob) loadBlob(S.blob, S.name); };
+$('btnSaveVoc').onclick = () => { if (S.vocBlob) download((S.name.replace(/\.[^.]+$/, '') || 'song') + '_vocals.wav', S.vocBlob); };
+(async () => {
+  sepState('checking for saved model …');
+  if (await Sep.loadCached()) { sepState('AI model ready (' + Sep.backend() + ')', true); $('modelHint').style.display = 'none'; }
+  else sepState('model not loaded');
+})();
+
+$('btnUpload').onclick = () => $('file').click();
+$('file').onchange = e => { const f = e.target.files[0]; if (f) { S.recBlob = null; $('btnSaveRec').disabled = true; loadBlob(f, f.name); } e.target.value = ''; };
+document.addEventListener('dragover', e => e.preventDefault());
+document.addEventListener('drop', e => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f && /^(audio|video)\//.test(f.type)) { e.preventDefault(); loadBlob(f, f.name); }
+});
+
+/* ---------- playback ---------- */
+function stopPlayback() { if (S.audio && !S.audio.paused) S.audio.pause(); }
+$('btnPlay').onclick = async () => {
+  if (!S.audio) return;
+  if (S.audio.paused) { try { await S.audio.play(); } catch (e) { status('Playback blocked: ' + e.message); } }
+  else S.audio.pause();
+};
+$('speed').onchange = () => { if (S.audio) S.audio.playbackRate = +$('speed').value; };
+function seek(t) {
+  t = Math.max(0, Math.min(S.duration, t)); S.playhead = t;
+  if (S.audio) S.audio.currentTime = t;
+}
+
+/* ---------- microphone ---------- */
+async function openMic() {
+  const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
+  const actx = new (window.AudioContext || window.webkitAudioContext)();
+  const src = actx.createMediaStreamSource(stream);
+  const an = actx.createAnalyser(); an.fftSize = 2048; src.connect(an);
+  mic = { stream, actx, an, buf: new Float32Array(2048), t0: actx.currentTime, lastSa: 0 };
+  return mic;
+}
+function closeMic() {
+  if (!mic) return;
+  mic.stream.getTracks().forEach(t => t.stop());
+  mic.actx.close(); mic = null;
+}
+function micFrame() {
+  const m = mic; m.an.getFloatTimeDomainData(m.buf);
+  const sr0 = m.actx.sampleRate, fac = Math.max(1, Math.floor(sr0 / 22050)), sr = sr0 / fac;
+  const n = Math.floor(m.buf.length / fac), x = new Float32Array(n);
+  for (let i = 0; i < n; i++) { let s = 0; for (let k = 0; k < fac; k++) s += m.buf[i * fac + k]; x[i] = s / fac; }
+  const tauMax = Math.floor(sr / 65), W = n - tauMax - 2;
+  const rms = C.rmsOf(x, 0, n);
+  const gate = 0.003 + (1 - +$('sens').value) * 0.03;
+  const r = rms > gate ? C.yin(x, 0, W, sr, 65, C.F_MAX, 0.15) : { f0: 0, ap: 1 };
+  const f = { t: m.actx.currentTime - m.t0, f0: r.f0, rms, ap: r.ap };
+  f.v = f.f0 > 0 && f.ap < 0.25;
+  const L = S.liveFrames;
+  if (f.v) {
+    const w = [Math.log2(f.f0)];
+    for (let k = 1; k <= 2; k++) { const p = L[L.length - k]; if (p && p.v) w.push(Math.log2(p.f0)); }
+    w.sort((a, b) => a - b); f.lp = w[w.length >> 1];
+  } else f.lp = NaN;
+  L.push(f);
+  return f;
+}
+
+$('btnRec').onclick = async () => {
+  if (S.mode === 'live') return;
+  stopPlayback();
+  try { await openMic(); } catch (e) { status('Microphone not available: ' + e.message + '. Open this file in Chrome or Edge and allow the mic.'); return; }
+  S.liveFrames = []; S.mode = 'live';
+  let rec;
+  try { rec = new MediaRecorder(mic.stream); } catch (e) { rec = null; }
+  mic.chunks = []; mic.rec = rec;
+  if (rec) { rec.ondataavailable = e => e.data.size && mic.chunks.push(e.data); rec.start(250); }
+  $('btnRec').classList.add('on'); $('btnRec').textContent = '● Recording'; $('btnStop').disabled = false;
+  status('Recording. Sing or play; the graph follows live. Press Stop to transcribe.');
+};
+$('btnStop').onclick = () => {
+  if (S.mode !== 'live' || !mic) return;
+  const m = mic; S.mode = 'idle';
+  $('btnRec').classList.remove('on'); $('btnRec').textContent = '● Record'; $('btnStop').disabled = true;
+  if (m.rec) {
+    m.rec.onstop = () => {
+      const blob = new Blob(m.chunks, { type: m.rec.mimeType || 'audio/webm' });
+      closeMic(); S.recBlob = blob; $('btnSaveRec').disabled = false;
+      loadBlob(blob, 'Recording ' + new Date().toLocaleTimeString());
+    };
+    m.rec.stop();
+  } else closeMic();
+};
+$('btnSaveRec').onclick = () => {
+  if (!S.recBlob) return;
+  const ext = /ogg/.test(S.recBlob.type) ? 'ogg' : /mp4/.test(S.recBlob.type) ? 'm4a' : 'webm';
+  download('swaralipi-recording-' + new Date().toISOString().slice(0, 19).replace(/:/g, '-') + '.' + ext, S.recBlob);
+};
+$('btnSingSa').onclick = async () => {
+  if (S.mode === 'live') { status('Stop recording first.'); return; }
+  try { await openMic(); } catch (e) { status('Microphone not available: ' + e.message); return; }
+  S.liveFrames = []; S.mode = 'calib';
+  status('Sing a steady Sa now …');
+  setTimeout(() => {
+    const lp = S.liveFrames.filter(f => f.v && f.lp === f.lp && f.t > 0.4).map(f => f.lp);
+    S.mode = 'idle'; closeMic();
+    if (lp.length < 15) { status('Could not hear a steady note. Try again, a little louder.'); draw(); return; }
+    $('autoSa').checked = false; setSa(Math.pow(2, C.percentile(lp, 0.5))); reprocess();
+  }, 3000);
+};
+
+/* ---------- drawing ---------- */
+const cv = $('graph'), ctx = cv.getContext('2d'), ov = $('overview'), octx = ov.getContext('2d');
+function fit() {
+  const d = window.devicePixelRatio || 1;
+  for (const c of [cv, ov]) { c.width = c.clientWidth * d; c.height = c.clientHeight * d; }
+  buildOverview(); draw();
+}
+window.addEventListener('resize', fit);
+const LANE_COL = { S: '#ffd166', P: '#9fd3ff' };
+
+function view() {
+  const live = S.mode === 'live' || S.mode === 'calib';
+  const tNow = S.playhead;
+  const tL = tNow - (live ? 0.85 : 0.3) * S.span;
+  return { tL, tR: tL + S.span, live };
+}
+function lowerBound(fr, t) { let lo = 0, hi = fr.length; while (lo < hi) { const m = (lo + hi) >> 1; if (fr[m].t < t) lo = m + 1; else hi = m; } return lo; }
+
+function draw() {
+  const W = cv.width, H = cv.height, d = window.devicePixelRatio || 1;
+  const { tL, tR, live } = view();
+  let yMin = S.yMin, yMax = S.yMax;
+  if (live) {   // live: start at P. .. M' and widen to whatever was sung in the last ~10 s
+    yMin = -500; yMax = 1700;
+    const ls0 = Math.log2(S.sa), L = S.liveFrames;
+    for (let i = Math.max(0, L.length - 600); i < L.length; i++) { const f = L[i]; if (f.v && f.lp === f.lp) { const c = (f.lp - ls0) * 1200; if (c > yMax - 100) yMax = Math.min(4200, c + 200); if (c < yMin + 100) yMin = Math.max(-2400, c - 200); } }
+  }
+  const padT = 14 * d, padB = 14 * d, padL = 46 * d;
+  const X = t => padL + (t - tL) / (tR - tL) * (W - padL);
+  const Y = c => H - padB - (c - yMin) / (yMax - yMin) * (H - padT - padB);
+  ctx.fillStyle = '#070a12'; ctx.fillRect(0, 0, W, H);
+  const pm = pcMap(), sts = Object.keys(pm).map(Number);
+  // lanes
+  ctx.font = `${12 * d}px system-ui`; ctx.textBaseline = 'middle';
+  for (let o = Math.floor(yMin / 1200) - 1; o <= Math.ceil(yMax / 1200); o++) for (let st = 0; st < 12; st++) {
+    const c = o * 1200 + st * 100; if (c < yMin || c > yMax) continue;
+    const y = Y(c), inR = sts.includes(st), idx = o * 12 + st;
+    if (inR) {
+      const nm = C.fullName(idx, pm)[0];
+      ctx.strokeStyle = LANE_COL[nm] || '#3a4670'; ctx.globalAlpha = nm === 'S' ? 0.8 : 0.5; ctx.lineWidth = (nm === 'S' ? 1.5 : 1) * d;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W, y); ctx.stroke(); ctx.globalAlpha = 1;
+      ctx.fillStyle = LANE_COL[nm] || '#aab4d4';
+      const fn = C.fullName(idx, pm); ctx.fillText(C.spoken(idx, pm) + (fn[1] ? '₀₁₂₃'[+fn[1]] : '') + ' ' + C.symbol(idx, pm), 6 * d, y);
+    } else {
+      ctx.strokeStyle = '#1a2136'; ctx.lineWidth = 1 * d; ctx.setLineDash([3 * d, 5 * d]);
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(W, y); ctx.stroke(); ctx.setLineDash([]);
+    }
+  }
+  // selection
+  if (S.sel && !live) {
+    const a = X(S.sel.a), b = X(S.sel.b);
+    ctx.fillStyle = 'rgba(94,240,160,.10)'; ctx.fillRect(a, 0, b - a, H);
+    ctx.strokeStyle = 'rgba(94,240,160,.6)'; ctx.lineWidth = d;
+    ctx.beginPath(); ctx.moveTo(a, 0); ctx.lineTo(a, H); ctx.moveTo(b, 0); ctx.lineTo(b, H); ctx.stroke();
+  }
+  // alapane (no beat) shading
+  if (!live && S.rhythm && S.rhythm.length && $('skipAlap').checked) {
+    ctx.fillStyle = 'rgba(255,209,102,.06)';
+    for (const x of S.rhythm) if (!x.beat && x.t1 > tL && x.t0 < tR) {
+      const mid0 = x.t0 + 2, mid1 = x.t1 - 2; // centre 2 s of each window
+      if (!C.isBeat(S.rhythm, (mid0 + mid1) / 2)) ctx.fillRect(X(mid0), 0, X(mid1) - X(mid0), H);
+    }
+    ctx.fillStyle = 'rgba(255,209,102,.5)'; ctx.font = `${11 * d}px system-ui`; ctx.textBaseline = 'top';
+    if (!C.isBeat(S.rhythm, S.playhead)) ctx.fillText('alapane (no beat)', padL + 8 * d, 6 * d);
+  }
+  // beat grid (from selection start or 0)
+  if (!live && S.frames.length) {
+    const beat = 60 / (+$('bpm').value || 70), t0 = S.beat ? (S.phase || 0) : (S.sel ? S.sel.a : 0);
+    if ((tR - tL) / beat < 120) {
+      ctx.strokeStyle = 'rgba(255,255,255,.05)'; ctx.lineWidth = d;
+      for (let k = Math.ceil((tL - t0) / beat); t0 + k * beat < tR; k++) { const x = X(t0 + k * beat); ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke(); }
+    }
+  }
+  const fr = live ? S.liveFrames : S.frames;
+  // note bars
+  if (!live) {
+    ctx.textBaseline = 'bottom'; ctx.font = `bold ${12 * d}px system-ui`;
+    for (const e of (S.disp || S.events)) {
+      if (e.idx === null || e.t1 < tL || e.t0 > tR) continue;
+      const x0 = X(e.t0), x1 = X(e.t1), y = Y(e.idx * 100);
+      ctx.fillStyle = 'rgba(255,122,217,.28)';
+      ctx.fillRect(x0, y - 5 * d, Math.max(2, x1 - x0 - 2 * d), 10 * d);
+      if (x1 - x0 > 12 * d) { ctx.fillStyle = '#ff9ae4'; ctx.fillText(C.symbol(e.idx, pm), x0 + 2 * d, y - 6 * d); }
+    }
+  }
+  // pitch line
+  ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2.2 * d; ctx.lineJoin = 'round';
+  ctx.beginPath();
+  let pen = false, lastT = -1;
+  const lsa = Math.log2(S.sa);
+  for (let i = Math.max(0, lowerBound(fr, tL) - 1); i < fr.length; i++) {
+    const f = fr[i]; if (f.t > tR) break;
+    if (!(f.v && f.lp === f.lp)) { pen = false; continue; }
+    const x = X(f.t), y = Y((f.lp - lsa) * 1200);
+    if (pen && f.t - lastT < 0.06) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+    pen = true; lastT = f.t;
+  }
+  ctx.stroke();
+  // playhead
+  const px = X(S.playhead);
+  ctx.strokeStyle = '#5ef0a0'; ctx.lineWidth = 2 * d; ctx.beginPath(); ctx.moveTo(px, 0); ctx.lineTo(px, H); ctx.stroke();
+  if (!fr.length) {
+    ctx.fillStyle = '#56607f'; ctx.textBaseline = 'middle'; ctx.font = `${15 * d}px system-ui`;
+    ctx.fillText('Press Record and sing, or upload a song.', padL + 20 * d, H / 2);
+  }
+  // big note: the same corrected note the notation uses; Hz is the actual sung pitch
+  let cur = null;
+  if (fr.length) {
+    const i = Math.min(fr.length - 1, lowerBound(fr, S.playhead));
+    for (let k = i; k >= Math.max(0, i - 3); k--) if (fr[k] && fr[k].v && fr[k].lp === fr[k].lp) { cur = fr[k]; break; }
+  }
+  const bn = $('bigNote');
+  let idx = null;
+  if (!live && S.disp) {
+    const ev = S.disp.find(e => e.idx !== null && e.t0 <= S.playhead && e.t1 > S.playhead);
+    if (ev) idx = ev.idx;
+  }
+  if (idx === null && cur) {
+    idx = C.snap(cur.lp, S.sa, sts, 200);
+    if (idx !== null && $('octMode').value !== 'sung') {          // keep live notes inside the octave window too
+      const win = C.octaveWindow(sts);
+      if (!win.has(idx)) {
+        const ref = S.lastLiveIdx != null ? S.lastLiveIdx : 6, cands = [];
+        for (let m = -3; m <= 3; m++) if (win.has(idx + 12 * m)) cands.push(idx + 12 * m);
+        cands.sort((x, y) => Math.abs(x - ref) - Math.abs(y - ref)); if (cands.length) idx = cands[0];
+      }
+      S.lastLiveIdx = idx;
+    }
+  }
+  if (idx !== null) {
+    const hz = cur ? Math.pow(2, cur.lp) : 0;
+    const dev = cur ? Math.round(((cur.lp - lsa) * 1200 - idx * 100) % 1200) : 0;
+    const devTxt = cur && Math.abs(dev) < 600 ? `${dev >= 0 ? '+' : ''}${dev}¢ · ` : '';
+    bn.innerHTML = `${C.spoken(idx, pm)} <span style="font-size:30px">${C.symbol(idx, pm)}</span><small>${C.fullName(idx, pm)} · ${devTxt}${hz ? hz.toFixed(1) + ' Hz' : ''}</small>`;
+  } else bn.innerHTML = '–<small>&nbsp;</small>';
+  drawOverview();
+}
+
+function buildOverview() {
+  const W = ov.width, H = ov.height; if (!W) return;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const g = c.getContext('2d'); g.fillStyle = '#0c1120'; g.fillRect(0, 0, W, H);
+  if (S.frames.length && S.duration) {
+    const lsa = Math.log2(S.sa);
+    g.fillStyle = '#c9d2ee';
+    for (const f of S.frames) {
+      if (!(f.v && f.lp === f.lp)) continue;
+      const y = H - 3 - ((f.lp - lsa) * 1200 - S.yMin) / (S.yMax - S.yMin) * (H - 6);
+      g.fillRect(f.t / S.duration * W, y, 1, 1.5);
+    }
+  }
+  S.ovCache = c;
+}
+function drawOverview() {
+  const W = ov.width, H = ov.height;
+  if (S.ovCache) octx.drawImage(S.ovCache, 0, 0); else { octx.fillStyle = '#0c1120'; octx.fillRect(0, 0, W, H); }
+  if (!S.duration || S.mode === 'live') return;
+  const d = window.devicePixelRatio || 1;
+  const { tL, tR } = view();
+  octx.strokeStyle = 'rgba(255,255,255,.35)'; octx.lineWidth = d;
+  octx.strokeRect(tL / S.duration * W, 1, (tR - tL) / S.duration * W, H - 2);
+  if (S.sel) { octx.fillStyle = 'rgba(94,240,160,.25)'; octx.fillRect(S.sel.a / S.duration * W, 0, (S.sel.b - S.sel.a) / S.duration * W, H); }
+  octx.fillStyle = '#5ef0a0'; octx.fillRect(S.playhead / S.duration * W - d, 0, 2 * d, H);
+}
+
+/* ---------- graph interaction ---------- */
+let drag = null;
+function tAt(ev) {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const { tL, tR } = view(); const padL = 46;
+  return tL + (ev.clientX - r.left - padL) / (r.width - padL) * (tR - tL);
+}
+cv.addEventListener('mousedown', ev => { if (!S.frames.length || S.mode === 'live') return; drag = { x: ev.clientX, t: tAt(ev), moved: false, ph: S.playhead }; });
+window.addEventListener('mousemove', ev => {
+  if (!drag) return;
+  if (Math.abs(ev.clientX - drag.x) > 5) drag.moved = true;
+  if (drag.moved) {
+    // keep view still while dragging
+    const t = tAt(ev);
+    const a = Math.max(0, Math.min(drag.t, t)), b = Math.min(S.duration, Math.max(drag.t, t));
+    S.sel = { a, b }; updateSel();
+  }
+});
+window.addEventListener('mouseup', ev => {
+  if (!drag) return;
+  if (!drag.moved) seek(drag.t);
+  drag = null;
+});
+cv.addEventListener('wheel', ev => {
+  ev.preventDefault();
+  S.span = Math.max(2, Math.min(90, S.span * Math.pow(1.15, Math.sign(ev.deltaY))));
+}, { passive: false });
+ov.addEventListener('click', ev => {
+  if (!S.duration) return;
+  const r = ov.getBoundingClientRect(); seek((ev.clientX - r.left) / r.width * S.duration);
+});
+window.addEventListener('keydown', ev => {
+  if (/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (ev.code === 'Space' && S.audio) { ev.preventDefault(); $('btnPlay').click(); }
+  if (ev.key === '[') $('btnSelStart').click();
+  if (ev.key === ']') $('btnSelEnd').click();
+});
+
+/* ---------- selection & transcription ---------- */
+function updateSel() {
+  $('selInfo').textContent = S.sel ? `Selected ${fmt(S.sel.a)} → ${fmt(S.sel.b)} (${(S.sel.b - S.sel.a).toFixed(1)} s)` : 'No selection (whole recording)';
+  $('btnClearSel').disabled = !S.sel;
+}
+$('btnSelStart').onclick = () => { const b = S.sel ? S.sel.b : S.duration; S.sel = { a: S.playhead, b: Math.max(S.playhead + 0.1, b) }; updateSel(); };
+$('btnSelEnd').onclick = () => { const a = S.sel ? S.sel.a : 0; S.sel = { a: Math.min(a, S.playhead - 0.1), b: S.playhead }; if (S.sel.a < 0) S.sel.a = 0; updateSel(); };
+$('btnClearSel').onclick = () => { S.sel = null; updateSel(); };
+
+function transcribe(a, b) {
+  const pm = pcMap();
+  const skip = $('skipAlap').checked && S.rhythm && S.rhythm.length;
+  const src = S.disp || S.events;
+  const isAlap = t => skip && !C.isBeat(S.rhythm, t) && (S.talaStart == null || t < S.talaStart - 0.25);
+  const evs = src.filter(e => e.idx !== null && e.t0 >= a - 0.02 && e.t0 < b && !isAlap(e.t0))
+    .map(e => ({ ...e, t1: Math.min(e.t1, b) }));
+  if (!evs.length) { status(skip ? 'No notes with a beat in that range (it may be alapane). Untick "Skip alapane" to include it.' : 'No notes in that range.'); return ''; }
+  if ($('layout').value === 'phrases') {
+    const ps = C.phrases(evs, pm);
+    const lyr = $('lyricIn').value.trim(), out = [];
+    ps.forEach((p, i) => { out.push(i === 0 && lyr ? lyr : `(lyrics ${fmt(p.t)})`); out.push(p.text); });
+    status(`${evs.length} notes → ${ps.length} phrases (flat notes, no tala grid).`);
+    return out.join('\n');
+  }
+  // use the exact detected beat when the BPM box still shows the detected value (the box rounds to whole numbers)
+  const bpmBox = +$('bpm').value || 70, exact = S.beat && Math.round(60 / S.beat) === bpmBox ? S.beat : 60 / bpmBox;
+  // swaras per beat: auto = 4 when notes are short compared with the beat (fast songs, sangatis), else 2
+  let nad = $('nadai').value === 'auto' ? 0 : +$('nadai').value;
+  let beatEff = exact;
+  if (!nad) {
+    // standard notation: 2 swaras per beat. If the notes are much shorter than the detected beat,
+    // the notation's beat is half of it (the drum pattern counts twice as slow), so halve the beat.
+    nad = 2;
+    const ds = evs.map(e => e.t1 - e.t0).sort((x, y) => x - y), md = ds[ds.length >> 1];
+    if (md < exact / 3) beatEff = exact / 2;
+  }
+  const unit0 = beatEff / nad;
+  // detected beat is already fine-tuned; a BPM typed by hand gets fine-tuned against the notes
+  const unit = (exact === S.beat || evs.length < 8) ? unit0 : C.refineUnit(evs, unit0);
+  const cyc = C.TALAS[$('tala').value].reduce((x, y) => x + y, 0) * nad * unit;
+  // grid start: on the beat grid, from where the tala (percussion) starts; selection start snaps to the nearest beat
+  let t0 = evs[0].t0;
+  if (S.beat) {
+    const bt = unit * nad, ph = S.phase || 0;
+    if (S.sel) t0 = ph + Math.round((S.sel.a - ph) / bt) * bt;
+    else if (S.talaStart != null) { t0 = S.talaStart; while (t0 > evs[0].t0 + 0.5 * unit) t0 -= cyc; }
+    else t0 = evs[0].t0;   // no percussion: start the tala at the first sung note
+    if (t0 > evs[0].t0 + 0.5 * unit) t0 -= bt;
+  }
+  t0 += (S.gridShift || 0) * unit;   // manual alignment (◀ ▶), in swara slots
+  const slots = C.quantizeGrid(evs, pm, unit, t0, Math.min(b, evs[evs.length - 1].t1));
+  const angas = C.TALAS[$('tala').value], cycLen = angas.reduce((x, y) => x + y, 0) * nad;
+  let lines;
+  if ($('layout').value === 'merged') {
+    lines = C.mergeCycles(slots, cycLen).map(g => C.layout(g.slots, angas, nad, 1)[0] + (g.count > 1 && (g.of <= 1 || g.part === g.of) ? '  x ' + g.count : '')).filter(Boolean);
+  } else lines = C.layout(slots, angas, nad, +$('perLine').value);
+  const lyr = $('lyricIn').value.trim();
+  const out = [];
+  lines.forEach((l, i) => { out.push(i === 0 && lyr ? lyr : '(lyrics)'); out.push(l); });
+  const skipped = skip ? S.events.filter(e => e.idx !== null && e.t0 >= a && e.t0 < b && isAlap(e.t0)).length : 0;
+  status(`${evs.length} notes → ${lines.length} lines, ${nad} swaras per beat (${$('noteMode').value === 'flat' ? 'flat notes' : 'detailed'}${$('layout').value === 'merged' ? ', repeats merged' : ''})` + (skipped ? `, ${skipped} alapane notes skipped.` : '.'));
+  return out.join('\n');
+}
+$('skipAlap').onchange = () => draw();
+$('btnTrSel').onclick = () => {
+  S.lastTr = 'sel';
+  const r = S.sel || { a: 0, b: S.duration };
+  const t = transcribe(r.a, r.b); if (t) $('out').value = t;
+};
+$('btnTrAll').onclick = () => { S.lastTr = 'all'; const t = transcribe(0, S.duration); if (t) $('out').value = t; };
+function reTranscribe() { const r = S.lastTr === 'sel' && S.sel ? S.sel : { a: 0, b: S.duration }; const t = transcribe(r.a, r.b); if (t) $('out').value = t; }
+$('btnShiftL').onclick = () => { S.gridShift = (S.gridShift || 0) - 1; $('shiftInfo').textContent = (S.gridShift > 0 ? '+' : '') + S.gridShift; if (S.duration) reTranscribe(); };
+$('btnShiftR').onclick = () => { S.gridShift = (S.gridShift || 0) + 1; $('shiftInfo').textContent = (S.gridShift > 0 ? '+' : '') + S.gridShift; if (S.duration) reTranscribe(); };
+$('btnCopyOut').onclick = () => copy($('out').value);
+/* ---------- export / save ---------- */
+function exportText() {
+  const title = $('songTitle').value.trim() || S.name.replace(/\.[^.]+$/, '') || 'Song';
+  const r = ragaName(), t = $('tala').value;
+  const m = 69 + 12 * Math.log2(S.sa / 440), rr = Math.round(m);
+  const head = [title, '', `${r}, ${t}`, `Sa = ${NOTE[((rr % 12) + 12) % 12]}${Math.floor(rr / 12) - 1} (${S.sa.toFixed(1)} Hz)`, '',
+    C.prettyScale($('aro').value), C.prettyScale($('avaro').value), ''];
+  return head.join('\n') + $('out').value.trim() + '\n';
+}
+const fileName = ext => ($('songTitle').value.trim() || S.name.replace(/\.[^.]+$/, '') || 'notation').replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_') + ext;
+$('btnDownTxt').onclick = () => { if (!$('out').value.trim()) { toast('Transcribe first'); return; } download(fileName('.txt'), exportText()); };
+$('btnPrint').onclick = () => {
+  if (!$('out').value.trim()) { toast('Transcribe first'); return; }
+  const lines = exportText().split('\n');
+  $('printArea').innerHTML = `<h1>${esc(lines[0])}</h1>` + lines.slice(2, 7).filter(Boolean).map(l => `<div class="meta">${esc(l)}</div>`).join('') + `<pre>${esc($('out').value)}</pre>`;
+  window.print();
+};
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } },
+};
+function refreshLib() {
+  const L = LS.get('swaralipi.saved', {}), sel = $('libSel'); sel.innerHTML = '<option value="">Saved…</option>';
+  Object.values(L).sort((x, y) => y.date - x.date).forEach(d => sel.add(new Option(`${d.title} · ${new Date(d.date).toISOString().slice(0, 10)}`, d.id)));
+}
+$('btnSaveLib').onclick = () => {
+  if (!$('out').value.trim()) { toast('Nothing to save yet'); return; }
+  const L = LS.get('swaralipi.saved', {}), title = $('songTitle').value.trim() || S.name || 'Song';
+  const id = 'n' + Date.now().toString(36);
+  L[id] = { id, title, date: Date.now(), raga: ragaName(), tala: $('tala').value, sa: S.sa, aro: $('aro').value, avaro: $('avaro').value, text: $('out').value };
+  if (LS.set('swaralipi.saved', L)) { refreshLib(); toast('Saved: ' + title); } else toast('Browser storage is not available. Use ⤓ instead.');
+};
+$('libSel').onchange = () => {
+  const d = LS.get('swaralipi.saved', {})[$('libSel').value]; if (!d) return;
+  $('out').value = d.text; $('songTitle').value = d.title;
+  if (d.aro) { $('aro').value = d.aro; $('avaro').value = d.avaro; }
+  toast('Opened ' + d.title);
+};
+$('btnDelLib').onclick = () => {
+  const id = $('libSel').value, L = LS.get('swaralipi.saved', {}); if (!L[id]) { toast('Pick a saved notation first'); return; }
+  if (!confirm('Delete "' + L[id].title + '"?')) return;
+  delete L[id]; LS.set('swaralipi.saved', L); refreshLib();
+};
+
+/* ---------- settings drawer, drop zone ---------- */
+const openSettings = o => { $('settings').classList.toggle('open', o); $('shade').classList.toggle('open', o); };
+$('btnSettings').onclick = () => openSettings(true);
+$('btnCloseSettings').onclick = $('shade').onclick = () => openSettings(false);
+$('drop').onclick = () => $('file').click();
+['dragenter', 'dragover'].forEach(ev => $('drop').addEventListener(ev, e => { e.preventDefault(); $('drop').classList.add('over'); }));
+['dragleave', 'drop'].forEach(ev => $('drop').addEventListener(ev, () => $('drop').classList.remove('over')));
+
+/* ---------- start ---------- */
+refreshLib(); updateSel();
+fit();
+(function loop() {
+  if (S.mode === 'play' && S.audio) S.playhead = S.audio.currentTime;
+  if ((S.mode === 'live' || S.mode === 'calib') && mic) {
+    micFrame(); S.playhead = mic.actx.currentTime - mic.t0;
+    if (S.mode === 'live' && $('autoSa').checked && S.playhead - (mic.lastSa || 0) > 2) {
+      mic.lastSa = S.playhead;
+      if (S.liveFrames.filter(f => f.v).length > 80) { const sa = C.detectSa(S.liveFrames, pcMap()); if (sa > 0) setSa(sa, true); }
+    }
+  }
+  draw();
+  requestAnimationFrame(loop);
+})();
+window.__swaralipi = { S, C, Sep, loadBlob, transcribe, reprocess };
+})();
+
+</script>
+</body>
+</html>
